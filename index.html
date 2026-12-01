@@ -358,9 +358,10 @@ img.zoomable{cursor:zoom-in}
 .oral li > .rimg{margin:4px 0 6px}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,12,20,.92);overflow:auto;-webkit-overflow-scrolling:touch;display:block;padding:calc(env(safe-area-inset-top,0px) + 56px) 8px 24px}
 .lb[hidden]{display:none}
-.lb img{display:block;max-width:none;width:min(1200px,200vw);height:auto;background:#fff;border-radius:6px;margin:0 auto}
+.lb img{display:block;margin:0 auto;border-radius:6px;width:100%;height:calc(100vh - 110px - env(safe-area-inset-top,0px));height:calc(100dvh - 110px - env(safe-area-inset-top,0px));object-fit:contain;cursor:zoom-in}
+.lb.zoom img{max-width:none;width:min(1200px,200vw);height:auto;background:#fff;cursor:zoom-out}
 .lb-hint{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 18px);color:#fff;font-size:.8rem;opacity:.8}
-@media (min-width:900px){.lb img{width:auto;max-width:95vw;max-height:88vh}}
+
 .lb-x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:71}
 .conj td,.conj th{text-align:center}
 .conj td:first-child{text-align:left;color:var(--muted)}
@@ -1707,13 +1708,16 @@ html[data-ur="off"] .rp .ur{display:none}
   var lb = document.createElement("div"); lb.className = "lb"; lb.hidden = true; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Picture");
   var lbImg = document.createElement("img"); lbImg.alt = "";
   var lbClose = document.createElement("button"); lbClose.type = "button"; lbClose.className = "btn lb-x"; lbClose.textContent = "Cerrar";
-  var lbHint = document.createElement("span"); lbHint.className = "lb-hint"; lbHint.textContent = "Drag to move around";
+  var lbHint = document.createElement("span"); lbHint.className = "lb-hint"; lbHint.textContent = "Tap the picture to zoom in";
   lb.appendChild(lbHint); lb.appendChild(lbClose); lb.appendChild(lbImg); document.body.appendChild(lb);
-  function lbHide(){ lb.hidden = true; document.documentElement.classList.remove("sx-open"); }
+  function lbHide(){ lb.hidden = true; lb.classList.remove("zoom"); document.documentElement.classList.remove("sx-open"); }
+  /* 1 Dec 2026: the picture opens fitted to the screen; tap it to zoom in (drag to move), tap again to fit */
+  function lbZoom(on){ lb.classList.toggle("zoom", on); lbHint.textContent = on ? "Drag to move · tap to fit the screen" : "Tap the picture to zoom in"; if (!on) lb.scrollTop = 0; }
   document.addEventListener("click", function(e){
     var im = e.target.closest && e.target.closest("img.zoomable");
-    if (im && !lb.contains(im)){ lbImg.src = im.src; lbImg.alt = im.alt; lb.hidden = false; document.documentElement.classList.add("sx-open"); return; }
-    if (!lb.hidden && (e.target === lb || e.target === lbClose || e.target === lbImg)) lbHide();
+    if (im && !lb.contains(im)){ lbImg.src = im.src; lbImg.alt = im.alt; lbZoom(false); lb.hidden = false; document.documentElement.classList.add("sx-open"); return; }
+    if (!lb.hidden && e.target === lbImg){ lbZoom(!lb.classList.contains("zoom")); return; }
+    if (!lb.hidden && (e.target === lb || e.target === lbClose)) lbHide();
   });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !lb.hidden) lbHide(); });
   function nuevo(){ var s = document.createElement("span"); s.className = "nuevo"; s.textContent = "Nuevo"; return s; }
