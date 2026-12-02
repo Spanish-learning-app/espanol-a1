@@ -599,6 +599,75 @@ header.top .eyebrow{padding-right:44px}
 #t-numeros td .sayb{margin-left:4px;vertical-align:middle}
 #t-numeros td:has(.sayb){white-space:nowrap}
 
+/* ---------- app shell (batch 5): Hoy card, slim header, phone bottom bar, Study Mode ---------- */
+
+/* Hoy card */
+.hoy{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 16px 14px;margin:0 0 22px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.hoy-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.hoy-k,.hoy-k2{margin:0;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hoy-streak{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--amber-soft);color:var(--amber);white-space:nowrap}
+.hoy-streak.on{background:var(--green-soft);color:var(--green-ink)}
+.hoy-big{margin:2px 0 0;font-family:var(--f-display);font-size:1.55rem;font-weight:700;line-height:1.15;color:var(--ink)}
+.hoy-sub{margin:4px 0 12px;color:var(--muted);font-size:.92rem}
+.hoy-acts{display:flex;flex-wrap:wrap;gap:8px}
+.hoy-go{font-size:1rem;padding:10px 18px}
+.hoy-prog{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hoy-blk{margin-top:10px}
+.hoy-bt{margin:0 0 4px;font-weight:700;font-size:.9rem}
+.hb-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:.84rem;margin:3px 0}
+.hb-l{color:var(--muted)}
+.hb-bar{height:6px;border-radius:999px;background:var(--blue-soft);overflow:hidden}
+.hb-bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.hb-n{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.hoy-note{margin:10px 0 0}
+.rp-acc-sum{margin:0 0 6px;color:var(--muted);font-weight:700}
+
+/* slim header on every tab except Inicio */
+html:not([data-cur="resumen"]) header.top .when{display:none}
+html:not([data-cur="resumen"]) header.top h1{font-size:1.35rem;margin:2px 0 8px}
+html:not([data-cur="resumen"]) header.top .eyebrow{margin-bottom:0}
+
+/* Study Mode: a Repaso or Práctica rápida session alone on the screen */
+html.study header.top,html.study nav.tabs,html.study .bnav,html.study aside.toc,html.study #t-repaso > p.lede,html.study #t-repaso > h2{display:none!important}
+html.study main.wrap{max-width:640px;margin-left:auto;margin-right:auto}
+html.study #t-repaso{padding-top:12px}
+
+/* phone bottom bar */
+.bnav{display:none}
+@media (max-width:700px){
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+  .bnav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--muted);
+    font:600 .7rem var(--f-body);padding:6px 2px;border-radius:10px;cursor:pointer;min-height:48px}
+  .bnav button[aria-current="page"]{color:var(--blue);background:var(--blue-soft)}
+  .bnav button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  /* the top strip shows only the tabs of the current group; Buscar lives in the bottom bar */
+  nav.tabs .sbtn{display:none}
+  html[data-grp="inicio"] nav.tabs,html[data-grp="repaso"] nav.tabs{display:none}
+  html[data-grp="estudiar"] nav.tabs .tl button:not([data-g="estudiar"]),
+  html[data-grp="practicar"] nav.tabs .tl button:not([data-g="practicar"]){display:none}
+  html[data-grp="estudiar"] nav.tabs .tl,html[data-grp="practicar"] nav.tabs .tl{justify-content:flex-start}
+  .toast,#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+
+/* phones: the header is slim on every tab, so the Hoy card shows at once */
+@media (max-width:700px){
+  header.top .when{display:none}
+  header.top h1{font-size:1.35rem;margin:2px 0 8px}
+}
+
+/* first-visit tips ("Cómo funciona") */
+.tip{border:1px solid var(--blue);border-radius:14px;background:var(--blue-soft);padding:12px 14px;margin:0 0 16px}
+.tip-hd{display:flex;align-items:center;gap:6px;color:var(--blue);margin-bottom:4px}
+.tip-hd b{font-size:.92rem}
+.tip p.lede{margin:0 0 10px}
+.tip-ok{padding:7px 16px}
+.tip-open{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:4px 0;margin:0 0 10px;color:var(--blue);font:600 .85rem var(--f-body);cursor:pointer}
+.tip-open:hover span{text-decoration:underline}
+.tip-open:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.tip[hidden],.tip-open[hidden]{display:none}
+
 </style>
 
 <div class="wrap head">
@@ -610,12 +679,12 @@ header.top .eyebrow{padding-right:44px}
   </header>
 </div>
 <nav class="tabs" aria-label="Sections"><div class="in"><button type="button" class="sbtn" data-sx-open aria-label="Buscar (search)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Buscar</span></button><div class="tl" role="tablist">
-  <button type="button" role="tab" data-go="resumen">Resumen</button>
+  <button type="button" role="tab" data-go="resumen">Inicio</button>
   <button type="button" role="tab" data-go="repaso">Repaso</button>
   <button type="button" role="tab" data-go="reglas">Reglas</button>
   <button type="button" role="tab" data-go="frases">Frases</button>
-  <button type="button" role="tab" data-go="numeros">Números y hora</button>
   <button type="button" role="tab" data-go="vocab">Vocabulario</button>
+  <button type="button" role="tab" data-go="numeros">Números y hora</button>
   <button type="button" role="tab" data-go="espana">España</button>
   <button type="button" role="tab" data-go="practica">Práctica</button>
   <button type="button" role="tab" data-go="examen">Examen</button>
@@ -1878,6 +1947,7 @@ header.top .eyebrow{padding-right:44px}
     if (!panes.some(function(p){ return p.dataset.tab === name; })) name = "resumen";
     panes.forEach(function(p){ p.hidden = p.dataset.tab !== name; });
     tabBtns.forEach(function(b){ b.setAttribute("aria-selected", b.dataset.go === name ? "true" : "false"); });
+    document.documentElement.setAttribute("data-cur", name); appShow(name);
     try { localStorage.setItem(TABKEY, name); } catch (e) {}
     buildToc();
     if (name === "repaso") rpRefresh();
@@ -2379,7 +2449,7 @@ header.top .eyebrow{padding-right:44px}
   var RNAME_EN = { a: "lectures 1–12", b: "lectures 13–24", c: "lectures 25–36", all: "lectures 1–36" };
   function rpHome(){
     if (!rpRoot) return;
-    rpSession = null; rpRoot.textContent = "";
+    rpSession = null; rpRoot.textContent = ""; appStudy(false);
     var c = counts(), due = c.dueW + c.dueQ, total = due + c.fresh;
     var stats = el("div", "rp-stats");
     [[due, "para repasar", c.dueQ ? (c.dueQ === 1 ? "1 es un fallo" : c.dueQ + " son fallos") : "palabras y fallos"], [c.fresh, "nuevas hoy", c.unseen + " sin ver en " + RNAME[RANGE]], [RP.streak && (RP.last === today() || RP.last === dstr(Date.now() - DAY)) ? RP.streak : 0, "días seguidos", RP.last === today() ? "hoy ya cuenta" : "repasa hoy para seguir"]].forEach(function(x){
@@ -2479,8 +2549,8 @@ header.top .eyebrow{padding-right:44px}
 
   function startSession(){
     var q = buildQueue(); if (!q.length){ rpHome(); return; }
-    rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length };
-    drawCard(); try { buildToc(); } catch (e) {}
+    rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0 };
+    appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
     var top = rpRoot.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
   }
   /* Práctica rápida: 10 questions from Práctica, one per topic in turn, from the lectures shown (Mostrar) */
@@ -2498,7 +2568,7 @@ header.top .eyebrow{padding-right:44px}
       gs.forEach(function(k){ var a = by[k]; if (q.length < 10 && a.length) q.push({ kind: "q", id: a.splice(Math.floor(Math.random() * a.length), 1)[0] }); });
     }
     rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, quick: true, right: 0 };
-    drawCard(); try { buildToc(); } catch (e) {}
+    appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
     var top = rpRoot.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
   }
   function cardOf(item){
@@ -2856,7 +2926,7 @@ header.top .eyebrow{padding-right:44px}
       if (S0.quick){
         if (g === 0) addMistake(card.id.slice(2), true); else S0.right++;
         rpDay(); rpSave();
-      } else rpGrade(card, g);
+      } else { rpGrade(card, g); if (g > 0) S0.right++; }
       if (g === 0 && !S0.quick){ S0.again++; S0.q.splice(Math.min(S0.q.length, S0.i + 5), 0, { kind: card.kind, id: card.id }); S0.total++; }
       S0.done++; S0.i++; S0.shown = false; S0.cont = null; S0.heardBad = ""; drawCard();
     };
@@ -2875,6 +2945,7 @@ header.top .eyebrow{padding-right:44px}
     }
     rpRoot.appendChild(el("p", "rp-kicker", "Sesión terminada"));
     rpRoot.appendChild(el("p", "rp-big", S0.done + (S0.done === 1 ? " tarjeta ✓" : " tarjetas ✓")));
+    if (S0.done) rpRoot.appendChild(el("p", "rp-acc-sum", Math.round(100 * S0.right / S0.done) + " % recordadas a la primera"));
     rpRoot.appendChild(el("p", "small", (S0.again ? S0.again + " came back with Otra vez. " : "") + "Streak: " + RP.streak + (RP.streak === 1 ? " day." : " days.")));
     var b = el("button", "btn", "Volver"); b.type = "button"; b.addEventListener("click", rpHome); rpRoot.appendChild(b);
     rpSession = null;
@@ -3281,6 +3352,182 @@ header.top .eyebrow{padding-right:44px}
       qbar.appendChild(qb); qbar.appendChild(qs); plede.parentNode.insertBefore(qbar, plede);
     }
 })();
+
+  /* ---------- app shell: Hoy card, slim header, phone bottom bar, Study Mode (batch 5) ----------
+     Runs inside the engine (appended before its last "})();"), so it uses show, tabBtns, counts, WORDS, RP,
+     rpSession, startSession, rpQuick, PRACTICE, EXAM, toast. Names start with "app" to avoid clashes. */
+  var appReady = false;
+  var APP_GROUP = { resumen: "inicio", repaso: "repaso", reglas: "estudiar", frases: "estudiar", numeros: "estudiar", vocab: "estudiar", espana: "estudiar", practica: "practicar", examen: "practicar", oral: "practicar" };
+  var APP_LASTKEY = "a1-lec136-last", APP_GROUPLAST = { estudiar: "reglas", practicar: "practica" };
+  try { var _gl = JSON.parse(localStorage.getItem("a1-lec136-grouplast") || "{}"); if (_gl.estudiar) APP_GROUPLAST.estudiar = _gl.estudiar; if (_gl.practicar) APP_GROUPLAST.practicar = _gl.practicar; } catch (e) {}
+
+  function appEl(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  /* called by show() on every tab change */
+  function appShow(name){
+    if (!appReady) return;
+    var g = APP_GROUP[name] || "inicio", root = document.documentElement;
+    root.setAttribute("data-grp", g);
+    if (g === "estudiar" || g === "practicar"){ APP_GROUPLAST[g] = name; try { localStorage.setItem("a1-lec136-grouplast", JSON.stringify(APP_GROUPLAST)); } catch (e) {} }
+    Array.prototype.forEach.call(document.querySelectorAll(".bnav button[data-bgo]"), function(b){
+      if (b.getAttribute("data-bgo") === g) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    if (name === "resumen") appHoy();
+    if (name !== "repaso") appStudy(false);
+    /* the strip scrolls so the open tab is fully visible */
+    var tl = document.querySelector(".tabs .tl"), cur = tl && tl.querySelector("button[aria-selected='true']");
+    if (tl && cur && tl.scrollWidth > tl.clientWidth) tl.scrollLeft = Math.max(0, cur.offsetLeft - (tl.clientWidth - cur.offsetWidth) / 2);
+  }
+
+  /* first visit to a tab: its "how it works" text shows as a tip card with Entendido; after that a small
+     "Cómo funciona" link opens it again. Seen tips are remembered on this device. */
+  function appTips(){
+    var seen = {}; try { seen = JSON.parse(localStorage.getItem("a1-lec136-tips") || "{}") || {}; } catch (e) {}
+    function save(){ try { localStorage.setItem("a1-lec136-tips", JSON.stringify(seen)); } catch (e) {} }
+    Array.prototype.forEach.call(document.querySelectorAll("section.tab[data-tab]"), function(pane){
+      var lede = pane.querySelector(":scope > p.lede"); if (!lede) return;
+      var t = pane.getAttribute("data-tab");
+      var tip = appEl("div", "tip"); tip.setAttribute("role", "note");
+      var hd = appEl("div", "tip-hd");
+      hd.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6M12 7.2v.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><\/svg>';
+      hd.appendChild(appEl("b", "", "Cómo funciona"));
+      tip.appendChild(hd);
+      lede.parentNode.insertBefore(tip, lede); tip.appendChild(lede);
+      var ok = appEl("button", "btn tip-ok", "Entendido"); ok.type = "button"; tip.appendChild(ok);
+      var open = appEl("button", "tip-open"); open.type = "button"; open.innerHTML = hd.firstChild.outerHTML; open.appendChild(appEl("span", "", "Cómo funciona"));
+      open.setAttribute("aria-expanded", "false");
+      tip.parentNode.insertBefore(open, tip);
+      function set(show){ tip.hidden = !show; open.hidden = show; open.setAttribute("aria-expanded", show ? "true" : "false"); }
+      ok.addEventListener("click", function(){ seen[t] = 1; save(); set(false); try { open.focus({ preventScroll: true }); } catch (e) {} });
+      open.addEventListener("click", function(){ set(true); try { ok.focus({ preventScroll: true }); } catch (e) {} });
+      set(!seen[t]);
+    });
+  }
+  appTips();
+
+  /* ---- Study Mode: a Repaso or Práctica rápida session fills the screen ---- */
+  function appStudy(on){ document.documentElement.classList.toggle("study", !!on); }
+
+  /* ---- progress per block, from what is saved on this device ---- */
+  function appQuizStats(groups, key, block){
+    var S = {}; try { S = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) {}
+    var n = 0, done = 0, pts = 0;
+    groups.forEach(function(g){
+      if (g.range !== block) return;
+      g.sets.forEach(function(set){ set.items.forEach(function(it, i){
+        n++; var st = S[set.id + "-" + i];
+        if (st){ done++; pts += st.s === "ok" ? 1 : st.s === "almost" ? 0.5 : 0; }
+      }); });
+    });
+    return { n: n, done: done, acc: done ? Math.round(100 * pts / done) : 0 };
+  }
+  function appWordStats(block){
+    var n = 0, known = 0, seen = 0;
+    WORDS.forEach(function(w){ if (w.r.indexOf(block) < 0) return; n++; var s = RP.srs[w.id]; if (s){ seen++; if (s.i >= 3) known++; } });
+    return { n: n, known: known, seen: seen };
+  }
+  function appBar(label, val, max, note){
+    var row = appEl("div", "hb-row");
+    row.appendChild(appEl("span", "hb-l", label));
+    var bar = appEl("span", "hb-bar"), f = appEl("i"); f.style.width = (max ? Math.round(100 * val / max) : 0) + "%"; bar.appendChild(f); row.appendChild(bar);
+    row.appendChild(appEl("span", "hb-n mono", val + "/" + max + (note ? " · " + note : "")));
+    return row;
+  }
+
+  /* ---- the Hoy card at the top of Inicio ---- */
+  function appHoy(){
+    var pane = document.getElementById("t-resumen"); if (!pane) return;
+    var box = document.getElementById("hoy");
+    if (!box){ box = appEl("section", "hoy"); box.id = "hoy"; box.setAttribute("aria-label", "Hoy"); pane.insertBefore(box, pane.firstChild); }
+    box.textContent = "";
+    var c = counts(), due = c.dueW + c.dueQ, n = Math.min(25, due + c.fresh);
+    var streak = RP.streak && (RP.last === today() || RP.last === dstr(Date.now() - DAY)) ? RP.streak : 0;
+
+    var top = appEl("div", "hoy-top");
+    top.appendChild(appEl("p", "hoy-k", "Hoy"));
+    var pill = appEl("span", "hoy-streak" + (RP.last === today() ? " on" : ""), streak ? streak + (streak === 1 ? " día seguido" : " días seguidos") : "Empieza tu racha");
+    pill.title = RP.last === today() ? "Today already counts." : "Study today to keep it going.";
+    top.appendChild(pill); box.appendChild(top);
+
+    var main = appEl("div", "hoy-main");
+    if (n){
+      main.appendChild(appEl("p", "hoy-big", n + (n === 1 ? " tarjeta para hoy" : " tarjetas para hoy")));
+      main.appendChild(appEl("p", "hoy-sub", "About " + Math.max(1, Math.round(n * 12 / 60)) + " min · " + (due ? due + " to review" : "no reviews due") + (c.fresh ? " · " + c.fresh + " new words" : "")));
+    } else {
+      main.appendChild(appEl("p", "hoy-big", "Todo hecho por hoy ✓"));
+      main.appendChild(appEl("p", "hoy-sub", "Nothing left to review today. A quick practice keeps it fresh."));
+    }
+    var acts = appEl("div", "hoy-acts");
+    if (n){
+      var go = appEl("button", "btn hoy-go", "Empezar repaso"); go.type = "button";
+      go.addEventListener("click", function(){ show("repaso", true); startSession(); });
+      acts.appendChild(go);
+    }
+    var last = null; try { last = JSON.parse(localStorage.getItem(APP_LASTKEY) || "null"); } catch (e) {}
+    if (last && last.id && document.getElementById(last.id)){
+      var cont = appEl("button", "btn ghost", "Continuar: " + last.title); cont.type = "button";
+      cont.addEventListener("click", function(){
+        show(last.tab, true);
+        var d = document.getElementById(last.id); if (!d) return;
+        if (d.tagName === "DETAILS") d.open = true;
+        setTimeout(function(){ d.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); }, 30);
+      });
+      acts.appendChild(cont);
+    }
+    var qp = appEl("button", "btn ghost", "Práctica rápida · 10 preguntas"); qp.type = "button";
+    qp.addEventListener("click", function(){ show("repaso", true); rpQuick(); });
+    acts.appendChild(qp);
+    main.appendChild(acts); box.appendChild(main);
+
+    var prog = appEl("div", "hoy-prog");
+    prog.appendChild(appEl("p", "hoy-k2", "Tu progreso"));
+    [["a", "Lecciones 1–12"], ["b", "Lecciones 13–24"], ["c", "Lecciones 25–36"]].forEach(function(bk){
+      var w = appWordStats(bk[0]), p = appQuizStats(PRACTICE, "a1-lec124-prac-v1", bk[0]), x = appQuizStats(EXAM, "a1-lec124-exam-v1", bk[0]);
+      var blk = appEl("div", "hoy-blk"); blk.setAttribute("data-range", bk[0]);
+      blk.appendChild(appEl("p", "hoy-bt", bk[1]));
+      blk.appendChild(appBar("Palabras", w.known, w.n, ""));
+      blk.appendChild(appBar("Práctica", p.done, p.n, p.done ? p.acc + " %" : ""));
+      blk.appendChild(appBar("Examen", x.done, x.n, x.done ? x.acc + " %" : ""));
+      prog.appendChild(blk);
+    });
+    prog.appendChild(appEl("p", "small hoy-note", "Palabras: words you remembered for 3 days or more in Repaso. Práctica and Examen: questions answered, and the share right."));
+    box.appendChild(prog);
+  }
+
+  /* remember the last Práctica topic opened, for Continuar */
+  document.addEventListener("toggle", function(ev){
+    var d = ev.target;
+    if (!d || d.tagName !== "DETAILS" || !d.open || !d.classList.contains("ptopic") || !d.id) return;
+    var t = d.querySelector(":scope > summary .pt");
+    try { localStorage.setItem(APP_LASTKEY, JSON.stringify({ tab: "practica", id: d.id, title: t ? t.textContent : "Práctica" })); } catch (e) {}
+  }, true);
+
+  /* ---- phone bottom bar: Inicio · Repaso · Estudiar · Practicar · Buscar ---- */
+  (function(){
+    tabBtns.forEach(function(b){ b.setAttribute("data-g", APP_GROUP[b.dataset.go] || "inicio"); });
+    var ICON = {
+      inicio: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      repaso: '<rect x="4" y="6" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5h10a2 2 0 0 1 2 2V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      estudiar: '<path d="M3.5 6.5C6 5 9 5 12 6.8 15 5 18 5 20.5 6.5V19c-2.5-1.4-5.5-1.4-8.5.4-3-1.8-6-1.8-8.5-.4z M12 6.8v12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      practicar: '<path d="M5 12.5l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+      buscar: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' };
+    var nav = appEl("nav", "bnav"); nav.setAttribute("aria-label", "Main");
+    [["inicio", "Inicio"], ["repaso", "Repaso"], ["estudiar", "Estudiar"], ["practicar", "Practicar"], ["buscar", "Buscar"]].forEach(function(x){
+      var b = appEl("button"); b.type = "button"; b.setAttribute("data-bgo", x[0]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + ICON[x[0]] + "<\/svg>";
+      b.appendChild(appEl("span", "", x[1]));
+      b.addEventListener("click", function(){
+        if (x[0] === "buscar"){ var sb = document.querySelector(".tabs .sbtn"); if (sb) sb.click(); return; }
+        var tab = x[0] === "inicio" ? "resumen" : x[0] === "repaso" ? "repaso" : APP_GROUPLAST[x[0]];
+        show(tab, true); window.scrollTo(0, 0);
+      });
+      nav.appendChild(b);
+    });
+    document.body.appendChild(nav);
+  })();
+
+  appReady = true;
+  appShow((document.querySelector(".tabs button[aria-selected='true']") || { dataset: { go: "resumen" } }).dataset.go);
 
 })();
 
