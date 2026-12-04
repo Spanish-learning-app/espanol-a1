@@ -497,6 +497,24 @@ html[data-ur="off"] .rp .ur{display:none}
 /* listening cards (Escuchar) */
 .rp-listen{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 6px}
 .rp-listen .rp-play{min-height:48px;font-size:1.05rem;padding:10px 20px}
+/* Oral: exam simulator */
+.or-sim{margin:14px 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.or-sim>.btn{margin-bottom:6px}
+.or-sim.on{padding:12px 12px 16px}
+.or-card .or-q{font-size:1.3rem;font-weight:700;text-align:center;margin:10px 0 4px}
+.or-card figure{margin:0 auto 8px;max-width:420px}
+.or-timer{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.or-timer i{display:block;height:100%;width:0;background:var(--blue);animation:or-t 20s linear forwards}
+@keyframes or-t{to{width:100%}}
+@media (prefers-reduced-motion: reduce){.or-timer i{animation:none;width:100%;opacity:.35}}
+.or-model{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.or-model .a{font-size:1.05rem}
+.or-mk{margin-left:8px;font-size:.78rem;font-weight:600;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.or-mk.ok{color:var(--green);border:1px solid currentColor}
+.or-mk.more{color:var(--amber);border:1px solid currentColor}
+.or-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.or-ctl>.btn{flex:1 1 140px;min-height:44px}
+.or-grade{flex-basis:100%;margin-top:0}
 
 /* ---------- wide screens (laptop app / full browser window), 26 Nov 2026 ----------
    Below 1100px nothing here applies: phone and Claude-panel views are unchanged. */
@@ -3134,7 +3152,7 @@ html.study #t-repaso{padding-top:12px}
       else if (rpSession.shown && (rpSession.quick ? /^[12]$/ : /^[1-4]$/).test(e.key)){ e.preventDefault(); rpSession.grade(rpSession.quick ? (e.key === "1" ? 0 : 2) : +e.key - 1); }
     } else if (rpSession.answered && rpSession.cont && e.key === "Enter" && tg !== "BUTTON"){ e.preventDefault(); rpSession.cont(); }
   });
-  function rpRefresh(){ if (!rpSession) rpHome(); }
+  function rpRefresh(){ if (!rpSession) rpHome(); if (typeof orHome === "function" && !orRun) orHome(); }
 
   /* ---------- progress copy / paste (merged, never replaced) ---------- */
   function b64(bytes){ var s = ""; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
@@ -3177,10 +3195,118 @@ html.study #t-repaso{padding-top:12px}
         if ((R.last || "") === today() || (R.streak || 0) > (RP.streak || 0)){ RP.streak = Math.max(RP.streak || 0, R.streak || 0); }
         if (R.last && (!RP.last || new Date(R.last.replace(/-/g, "/")) > new Date(RP.last.replace(/-/g, "/")))) RP.last = R.last;
         RP.cleared = Math.max(RP.cleared || 0, R.cleared || 0);
+        RP.oral = RP.oral || {}; Object.keys(R.oral || {}).forEach(function(id){ var o1 = RP.oral[id], o2 = R.oral[id]; if (!o1 || (o2.t || 0) > (o1.t || 0)) RP.oral[id] = o2; });
         rpSave();
       }
       return true;
     });
+  }
+
+  /* ---------- Oral: exam simulator (4 Dec 2026) ----------
+     5 questions from the lectures shown (Mostrar): read aloud, answer out loud (the microphone shows what it heard,
+     where it works), compare with the model answer, mark Dominada or Practicar más. Marks live in RP.oral. */
+  if (!RP.oral) RP.oral = {};
+  var orTab = document.getElementById("t-oral"), orBox = null, orRun = null;
+  function orItems(){
+    if (!orTab) return [];
+    return Array.prototype.map.call(orTab.querySelectorAll("ol.oral > li"), function(li){
+      var q = li.querySelector("summary .q"), a = li.querySelector("p.a"), rr = li.closest("[data-range]");
+      if (!q || !a) return null;
+      var qt = textOf(q, ".sayb");
+      return { li: li, q: q, a: a, qt: qt, id: "o" + hashId(qt).slice(1), r: rr ? rr.getAttribute("data-range") : "" };
+    }).filter(function(x){ return x; });
+  }
+  function orMark(x){
+    var sm = x.li.querySelector("summary"), old = sm.querySelector(".or-mk"); if (old) old.remove();
+    var m = RP.oral[x.id]; if (!m) return;
+    sm.appendChild(el("span", "or-mk " + (m.s === "ok" ? "ok" : "more"), m.s === "ok" ? "✓ Dominada" : "↻ Practicar más"));
+  }
+  function orShuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function orHome(){
+    if (!orBox) return;
+    orRun = null; orBox.textContent = ""; orBox.className = "or-sim";
+    var all = orItems(), inr = all.filter(function(x){ return inRange(x.r); });
+    all.forEach(orMark);
+    var ok = inr.filter(function(x){ return RP.oral[x.id] && RP.oral[x.id].s === "ok"; }).length;
+    var more = inr.filter(function(x){ return RP.oral[x.id] && RP.oral[x.id].s === "more"; }).length;
+    var b = el("button", "btn", "Simular examen oral · 5 preguntas"); b.type = "button"; b.addEventListener("click", orStart);
+    orBox.appendChild(b);
+    orBox.appendChild(el("p", "small", "Random questions from " + RNAME_EN[RANGE] + ", read aloud. Answer out loud, then compare with the model answer. " +
+      "Dominadas: " + ok + " of " + inr.length + (more ? " · " + more + " to practise again (they come first)." : ".")));
+  }
+  function orStart(){
+    var inr = orItems().filter(function(x){ return inRange(x.r); });
+    if (!inr.length){ toast("No oral questions for these lectures."); return; }
+    var more = [], fresh = [], ok = [];
+    inr.forEach(function(x){ var m = RP.oral[x.id]; (m ? (m.s === "ok" ? ok : more) : fresh).push(x); });
+    var q = orShuffle(more).concat(orShuffle(fresh), orShuffle(ok)).slice(0, 5);
+    orRun = { q: q, i: 0, ok: 0, more: 0 };
+    orDraw();
+  }
+  function orDraw(){
+    var R = orRun; orBox.textContent = ""; orBox.className = "or-sim on";
+    if (R.i >= R.q.length) return orDone();
+    var x = R.q[R.i];
+    var head = el("div", "rp-head");
+    head.appendChild(el("span", "mono", "Pregunta " + (R.i + 1) + " / " + R.q.length));
+    var bar = el("span", "rp-pbar"); var f = el("i"); f.style.width = (100 * R.i / R.q.length) + "%"; bar.appendChild(f); head.appendChild(bar);
+    var stop = el("button", "btn ghost", "Terminar"); stop.type = "button"; stop.addEventListener("click", orHome); head.appendChild(stop);
+    orBox.appendChild(head);
+    var card = el("div", "rp-card or-card"); orBox.appendChild(card);
+    var fig = x.li.querySelector("figure"); if (fig) card.appendChild(fig.cloneNode(true));
+    var qp = el("p", "rp-q or-q", x.qt); qp.setAttribute("lang", "es"); card.appendChild(qp);
+    var lr = el("div", "rp-listen");
+    var l1 = el("button", "btn ghost rp-play", "🔊 Otra vez"); l1.type = "button"; l1.addEventListener("click", function(){ say(x.qt); });
+    var l2 = el("button", "btn ghost rp-play", "🐢 Despacio"); l2.type = "button"; l2.addEventListener("click", function(){ say(x.qt, true); });
+    lr.appendChild(l1); lr.appendChild(l2); card.appendChild(lr);
+    card.appendChild(el("p", "rp-ask", "Answer out loud, in full sentences. Take about 20 seconds."));
+    var tbar = el("div", "or-timer"); tbar.appendChild(el("i")); card.appendChild(tbar);
+    var heard = el("p", "rp-live"); heard.setAttribute("aria-live", "polite"); card.appendChild(heard);
+    var model = el("div", "or-model"); model.hidden = true;
+    model.appendChild(el("p", "rp-kicker", "Respuesta modelo"));
+    var ac = x.a.cloneNode(true); ac.querySelectorAll(".sayb").forEach(function(s2){ s2.remove(); }); ac.appendChild(sayBtn(textOf(x.a, ".sayb"))); model.appendChild(ac);
+    card.appendChild(model);
+    var ctl = el("div", "or-ctl"); orBox.appendChild(ctl);
+    if (speechOK()){
+      var mic = el("button", "btn ghost", "🎤 Responder"); mic.type = "button";
+      mic.addEventListener("click", function(){
+        mic.disabled = true; mic.textContent = "🎤 Escuchando…"; heard.textContent = "";
+        listen("es-ES", function(t){ heard.textContent = "«" + t + "»"; }, function(list){ mic.disabled = false; mic.textContent = "🎤 Otra vez"; heard.textContent = list[0] ? "You said: «" + list[0] + "»" : "I didn't hear anything."; },
+          function(code){ mic.disabled = false; mic.textContent = "🎤 Responder"; heard.textContent = speechReason(code) || "I didn't hear anything."; });
+      });
+      ctl.appendChild(mic);
+    }
+    var show = el("button", "btn", "Ver la respuesta"); show.type = "button"; ctl.appendChild(show);
+    show.addEventListener("click", function(){
+      model.hidden = false; show.remove();
+      var row = el("div", "or-ctl or-grade");
+      var g1 = el("button", "btn rp-cont ok", "✓ Dominada"); g1.type = "button";
+      var g2 = el("button", "btn ghost", "↻ Practicar más"); g2.type = "button";
+      g1.addEventListener("click", function(){ orGrade(x, "ok"); }); g2.addEventListener("click", function(){ orGrade(x, "more"); });
+      row.appendChild(g1); row.appendChild(g2); ctl.appendChild(row);
+    });
+    var top = orBox.getBoundingClientRect().top + window.scrollY - 70; if (Math.abs(window.scrollY - top) > 40) window.scrollTo(0, Math.max(0, top));
+    setTimeout(function(){ if (orRun === R && R.i < R.q.length && R.q[R.i] === x) say(x.qt); }, 250);
+  }
+  function orGrade(x, st){
+    RP.oral[x.id] = { s: st, t: Date.now() }; orRun[st === "ok" ? "ok" : "more"]++;
+    rpDay(); rpSave(); orMark(x);
+    orRun.i++; orDraw();
+  }
+  function orDone(){
+    var R = orRun; orBox.textContent = ""; orBox.className = "or-sim on";
+    orBox.appendChild(el("p", "rp-kicker", "Examen oral terminado"));
+    orBox.appendChild(el("p", "rp-big", R.ok + " / " + R.q.length + " ✓"));
+    orBox.appendChild(el("p", "small", R.more ? (R.more === 1 ? "1 question is marked Practicar más: it comes first next time." : R.more + " questions are marked Practicar más: they come first next time.") : "All answered well. ¡Muy bien!"));
+    var row = el("div", "rp-go");
+    var again = el("button", "btn", "Otra ronda"); again.type = "button"; again.addEventListener("click", orStart); row.appendChild(again);
+    var back = el("button", "btn ghost", "Volver"); back.type = "button"; back.addEventListener("click", orHome); row.appendChild(back);
+    orBox.appendChild(row); orRun = null;
+  }
+  if (orTab){
+    orBox = el("div", "or-sim");
+    var lede = orTab.querySelector("p.lede"); if (lede && lede.nextSibling) orTab.insertBefore(orBox, lede.nextSibling); else orTab.appendChild(orBox);
+    orHome();
   }
   rpHome();
 
