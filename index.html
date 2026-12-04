@@ -515,6 +515,18 @@ html[data-ur="off"] .rp .ur{display:none}
 .or-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .or-ctl>.btn{flex:1 1 140px;min-height:44px}
 .or-grade{flex-basis:100%;margin-top:0}
+/* themes are buttons: tap to practise that theme */
+button.rp-theme{width:100%;font:inherit;color:inherit;background:none;border:0;border-radius:8px;text-align:left;cursor:pointer;padding:4px 6px}
+button.rp-theme:hover,button.rp-theme:focus-visible{background:color-mix(in srgb,var(--blue) 8%,transparent)}
+button.rp-theme:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+/* rewards: teacher's stamp, run counter, milestone pop-up */
+.rp-stamp{display:block;width:max-content;max-width:90%;margin:10px auto 6px;padding:6px 18px;border:3px solid var(--red);border-radius:14px;color:var(--red);font-family:var(--f-hand);font-size:2.1rem;font-weight:600;line-height:1.1;text-align:center;transform:rotate(-6deg);opacity:.92;animation:rp-stamp .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes rp-stamp{from{transform:rotate(-6deg) scale(1.9);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:.92}}
+.rp-run{font-family:var(--f-mono);font-size:.85rem;font-weight:600;color:var(--amber);white-space:nowrap}
+.stamp-pop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;opacity:0;transition:opacity .2s}
+.stamp-pop.show{opacity:1}
+.stamp-pop .rp-stamp{background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:2.3rem}
+@media (prefers-reduced-motion: reduce){.rp-stamp{animation:none}}
 
 /* ---------- wide screens (laptop app / full browser window), 26 Nov 2026 ----------
    Below 1100px nothing here applies: phone and Claude-panel views are unchanged. */
@@ -2553,7 +2565,10 @@ html.study #t-repaso{padding-top:12px}
     var id = "q:" + key; if (!qmap()[id]) return;
     if (!RP.mq[id] || fresh){ RP.mq[id] = { a: Date.now() }; RP.srs[id] = { e: 2.5, i: 0, n: 0, d: Date.now(), l: 0 }; }
   }
-  function rpHook(prefix, id, st){ rpDay(); if (st && st.s !== "ok"){ addMistake(prefix + id, true); rpSave(); if (!rpSession) rpHome(); } else rpSave(); }
+  var PRUN = {};
+  function rpHook(prefix, id, st){
+    if (st){ var okA = st.s !== "bad"; snd(okA ? "ok" : "bad"); var r = runAdd(okA, PRUN); if (okA && r >= 5 && r % 5 === 0) toast("🔥 " + r + " seguidas" + (PRUN.record && r === RP.best ? " · récord" : "")); }
+    rpDay(); if (st && st.s !== "ok"){ addMistake(prefix + id, true); rpSave(); if (!rpSession) rpHome(); } else rpSave(); }
   if (!RP.imp){   /* first run: bring in the mistakes already made */
     [["practica-", QKEYS[0]], ["examen-", QKEYS[1]]].forEach(function(p){
       var S0 = {}; try { S0 = JSON.parse(localStorage.getItem(p[1]) || "{}") || {}; } catch (e) {}
@@ -2587,10 +2602,10 @@ html.study #t-repaso{padding-top:12px}
     if (wasNew && card.kind === "w"){ budget(); RP.newToday++; }
     if (card.kind === "q" && g >= 2 && s.i >= 7){ delete RP.srs[id]; delete RP.mq[id]; RP.cleared = (RP.cleared || 0) + 1; }
     else RP.srs[id] = s;
-    rpDay(); rpSave();
+    rpDay(); rpSave(); if (card.kind === "w") setTimeout(milestones, 700);
     return s;
   }
-  function rpDay(){ var t = today(); RP.days[t] = (RP.days[t] || 0) + 1; if (RP.last !== t){ RP.streak = (RP.last === dstr(Date.now() - DAY)) ? (RP.streak || 0) + 1 : 1; RP.last = t; } }
+  function rpDay(){ var t = today(); RP.days[t] = (RP.days[t] || 0) + 1; if (RP.days[t] === 1) setTimeout(milestones, 900); if (RP.last !== t){ RP.streak = (RP.last === dstr(Date.now() - DAY)) ? (RP.streak || 0) + 1 : 1; RP.last = t; } }
   /* ---------- activity per day and a kinder streak (4 Dec 2026) ----------
      RP.days = {date: answers that day}. The streak counts days with activity; one day off in any 7 days does not break it
      (two days off in a row, or two in one week, do). Older progress: the old streak is written into the log once. */
@@ -2609,6 +2624,45 @@ html.study #t-repaso{padding-top:12px}
       lastFree = i; free[d] = 1;
     }
     return { n: n, today: started, free: free };
+  }
+  /* ---------- small rewards (4 Dec 2026): soft sounds, a run of right answers, stamps, milestones ---------- */
+  if (!RP.cfg.snd) RP.cfg.snd = "on";
+  var AC = null;
+  function snd(kind){
+    if (RP.cfg.snd === "off") return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      var t = AC.currentTime + 0.01;
+      var N = { ok: [[660, 0, 0.09], [880, 0.08, 0.16]], bad: [[196, 0, 0.16], [147, 0.08, 0.22]], done: [[523, 0, 0.13], [659, 0.11, 0.13], [784, 0.22, 0.3]] }[kind] || [];
+      N.forEach(function(n){
+        var o = AC.createOscillator(), g = AC.createGain(); o.type = kind === "bad" ? "triangle" : "sine"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(kind === "bad" ? 0.09 : 0.07, t + n[1] + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+        o.connect(g); g.connect(AC.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.03);
+      });
+    } catch (e) {}
+  }
+  function stampEl(text){ var st = el("p", "rp-stamp", text); st.setAttribute("aria-hidden", "true"); return st; }
+  var popEl = null, popT = null;
+  function stampPop(text){
+    if (!popEl){ popEl = el("div", "stamp-pop"); popEl.setAttribute("role", "status"); document.body.appendChild(popEl); }
+    popEl.textContent = ""; popEl.appendChild(stampEl(text)); popEl.classList.add("show"); snd("done");
+    clearTimeout(popT); popT = setTimeout(function(){ popEl.classList.remove("show"); }, 2600);
+  }
+  /* a run of right answers: per session in Repaso, across answers in Práctica and Examen; RP.best = longest run */
+  function runAdd(ok, holder){
+    holder.run = ok ? (holder.run || 0) + 1 : 0;
+    if (holder.run > (RP.best || 0)){ RP.best = holder.run; if (holder.run >= 5) holder.record = true; }
+    return holder.run;
+  }
+  var MS_W = [25, 50, 100, 200, 300, 500, 750, 1000, 1250, 1500], MS_S = [3, 7, 14, 30, 60, 100, 200, 365];
+  function knownWords(){ var k = 0; WORDS.forEach(function(w){ if (level(w.id) >= 2) k++; }); return k; }
+  function topOf(list, v){ var t = 0; list.forEach(function(x){ if (v >= x) t = x; }); return t; }
+  if (!RP.ms){ RP.ms = { w: 0, s: 0, seed: 1 }; }
+  function milestones(){
+    if (RP.ms.seed){ RP.ms = { w: topOf(MS_W, knownWords()), s: topOf(MS_S, streakInfo().n) }; return; }   /* no celebration for old progress */
+    var w = topOf(MS_W, knownWords()); if (w > (RP.ms.w || 0)){ RP.ms.w = w; rpSave(); stampPop("¡" + w + " palabras sabidas!"); return; }
+    var s2 = topOf(MS_S, streakInfo().n); if (s2 > (RP.ms.s || 0)){ RP.ms.s = s2; rpSave(); stampPop("¡" + s2 + " días seguidos!"); }
   }
   function dayStrip(cls){
     var si = streakInfo(), box = el("div", "act-days " + (cls || "")), now = Date.now();
@@ -2671,10 +2725,12 @@ html.study #t-repaso{padding-top:12px}
     var th = {}, order = [];
     WORDS.forEach(function(w){ if (!wInRange(w)) return; var t = w.theme || "Otras"; if (!th[t]){ th[t] = { n: 0, seen: 0, known: 0 }; order.push(t); } th[t].n++; var lv = level(w.id); if (lv) th[t].seen++; if (lv >= 2) th[t].known++; });
     rpRoot.appendChild(el("h2", "", "Temas"));
-    rpRoot.appendChild(el("p", "small", "Dark bar: words you know (you remembered them for 3 days or more). Light bar: words you have started."));
+    rpRoot.appendChild(el("p", "small", "Dark bar: words you know (you remembered them for 3 days or more). Light bar: words you have started. Tap a theme to practise 10 of its words."));
     var tl = el("div", "rp-themes");
     order.forEach(function(t){
-      var x = th[t], row = el("div", "rp-theme");
+      var x = th[t], row = el("button", "rp-theme"); row.type = "button";
+      row.setAttribute("aria-label", "Practise " + t + ": " + x.known + " of " + x.n + " words known");
+      row.addEventListener("click", function(){ startTheme(t); });
       row.appendChild(el("span", "rp-tn", t));
       var bar = el("span", "rp-bar"), s1 = el("i", "seen"), s2 = el("i", "known");
       s1.style.width = (100 * x.seen / x.n) + "%"; s2.style.width = (100 * x.known / x.n) + "%"; bar.appendChild(s1); bar.appendChild(s2); row.appendChild(bar);
@@ -2697,6 +2753,7 @@ html.study #t-repaso{padding-top:12px}
     sel("Dirección (Hablar y Pensar)", "dir", [["mix", "Mezcla"], ["es", "Español → inglés"], ["en", "Inglés / foto → español"]]);
     sel("Leer la respuesta sola (sin tocar 🔊)", "auto", [["off", "No"], ["on", "Sí"]]);
     sel("Velocidad de la voz", "slow", [["off", "Normal"], ["on", "Lenta"]]);
+    sel("Sonidos", "snd", [["on", "Sí"], ["off", "No"]]);
     rpRoot.appendChild(st);
     var vt = !TTS ? "No voice in this browser: try Chrome or Edge." : (esVoice ? "Voice: " + esVoice.name + " (" + esVoice.lang + ")." : "No Spanish voice found yet on this device; the browser will use its default voice. On a phone, install Spanish (Spain) in the text-to-speech settings.");
     var vp = el("p", "small", vt + " "); var tb = el("button", "btn ghost", "Probar la voz"); tb.type = "button";
@@ -2745,6 +2802,20 @@ html.study #t-repaso{padding-top:12px}
   function startSession(){
     var q = buildQueue(); if (!q.length){ rpHome(); return; }
     rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0 };
+    appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
+    var top = rpRoot.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+  }
+  /* a theme from Temas: up to 10 of its words (due first, then started, then new), lectures shown (Mostrar) */
+  function startTheme(t){
+    var now = Date.now(), inT = WORDS.filter(function(w){ return wInRange(w) && (w.theme || "Otras") === t; });
+    var due = [], started = [], fresh = [];
+    inT.forEach(function(w){ var s2 = RP.srs[w.id]; if (!s2) fresh.push(w); else if (s2.d <= now) due.push(w); else if (level(w.id) < 2) started.push(w); });
+    due.sort(function(a, b){ return RP.srs[a.id].d - RP.srs[b.id].d; });
+    started.sort(function(a, b){ return RP.srs[a.id].d - RP.srs[b.id].d; });
+    var q = due.map(function(w){ return { kind: "w", id: w.id }; })
+      .concat(started.map(function(w){ return { kind: "w", id: w.id }; }), fresh.map(function(w){ return { kind: "w", id: w.id, isNew: true }; })).slice(0, 10);
+    if (!q.length){ toast("Every word in " + t + " is known and none is due. ¡Muy bien!"); return; }
+    rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0, theme: t };
     appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
     var top = rpRoot.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
   }
@@ -2909,7 +2980,9 @@ html.study #t-repaso{padding-top:12px}
     var head = el("div", "rp-head");
     head.appendChild(el("span", "mono", (S0.done + 1) + " / " + S0.total));
     var bar = el("span", "rp-pbar"); var f = el("i"); f.style.width = (100 * S0.done / S0.total) + "%"; bar.appendChild(f); head.appendChild(bar);
-    var stop = el("button", "btn ghost", "Terminar"); stop.type = "button"; stop.addEventListener("click", rpHome); head.appendChild(stop);
+    var stop = el("button", "btn ghost", "Terminar"); stop.type = "button"; stop.addEventListener("click", rpHome);
+    if ((S0.run || 0) >= 3){ var rc = el("span", "rp-run", "🔥 " + S0.run); rc.title = S0.run + " right in a row"; head.appendChild(rc); }
+    head.appendChild(stop);
     rpRoot.appendChild(head);
     if (RP.cfg.mode === "speak" && !speechOK() && card.kind === "w") rpRoot.appendChild(el("p", "rp-note", "Hablar can't be used here, so you get writing cards. " + (speechWhy ? speechWhy + " " : "") + SPEECH_WHERE));
     var box = el("div", "rp-card" + (card.kind === "q" ? (S0.quick ? " quick" : " fallo") : "")); rpRoot.appendChild(box);
@@ -2993,7 +3066,7 @@ html.study #t-repaso{padding-top:12px}
     S0.result = function(s, msg){
       if (S0.answered) return; S0.answered = true; S0.shown = true;
       if (S0.listener){ try { S0.listener.stop(); } catch (e) {} S0.listener = null; }
-      box.classList.add(s === "bad" ? "is-bad" : "is-ok");
+      box.classList.add(s === "bad" ? "is-bad" : "is-ok"); snd(s === "bad" ? "bad" : "ok");
       verdict.hidden = false; verdict.className = "rp-verdict " + (s === "bad" ? "bad" : "ok");
       verdict.textContent = (s === "bad" ? "✗ " : "✓ ") + (s === "ok" ? "¡Correcto!" : s === "almost" ? "Casi. " : "") + (msg ? " " + msg : "");
       back.hidden = false;
@@ -3155,6 +3228,8 @@ html.study #t-repaso{padding-top:12px}
     S0.grade = function(g){
       if (!S0.shown) return;
       clearTimeout(S0.autoT);
+      if (S0.type === "think") snd(g === 0 ? "bad" : "ok");
+      runAdd(g > 0, S0);
       if (S0.quick){
         if (g === 0) addMistake(card.id.slice(2), true); else S0.right++;
         rpDay(); rpSave();
@@ -3163,20 +3238,25 @@ html.study #t-repaso{padding-top:12px}
       S0.done++; S0.i++; S0.shown = false; S0.cont = null; S0.heardBad = ""; drawCard();
     };
   }
+  function sessionWord(p){ return p >= 0.9 ? "¡Excelente!" : p >= 0.7 ? "¡Muy bien!" : p >= 0.5 ? "¡Bien!" : "¡Sigue así!"; }
   function drawDone(){
     var S0 = rpSession; rpRoot.textContent = "";
     if (S0.quick){
       var miss = S0.total - S0.right;
       rpRoot.appendChild(el("p", "rp-kicker", "Práctica rápida terminada"));
+      rpRoot.appendChild(stampEl(sessionWord(S0.right / Math.max(1, S0.total)))); snd("done");
       rpRoot.appendChild(el("p", "rp-big", S0.right + " / " + S0.total + " ✓"));
-      rpRoot.appendChild(el("p", "small", miss ? (miss === 1 ? "The question you missed is now a Repaso card." : "The " + miss + " questions you missed are now Repaso cards.") : "No mistakes. ¡Muy bien!"));
+      if (S0.record) rpRoot.appendChild(el("p", "rp-acc-sum", "🔥 New record: " + RP.best + " right in a row."));
+      rpRoot.appendChild(el("p", "small", miss ? (miss === 1 ? "The question you missed is now a Repaso card." : "The " + miss + " questions you missed are now Repaso cards.") : "No mistakes."));
       var row = el("div", "rp-go");
       var again = el("button", "btn", "Otra ronda"); again.type = "button"; again.addEventListener("click", rpQuick); row.appendChild(again);
       var back = el("button", "btn ghost", "Volver"); back.type = "button"; back.addEventListener("click", rpHome); row.appendChild(back);
       rpRoot.appendChild(row); rpSession = null; return;
     }
-    rpRoot.appendChild(el("p", "rp-kicker", "Sesión terminada"));
+    rpRoot.appendChild(el("p", "rp-kicker", S0.theme ? "Tema terminado · " + S0.theme : "Sesión terminada"));
+    if (S0.done){ rpRoot.appendChild(stampEl(sessionWord(S0.right / S0.done))); snd("done"); }
     rpRoot.appendChild(el("p", "rp-big", S0.done + (S0.done === 1 ? " tarjeta ✓" : " tarjetas ✓")));
+    if (S0.record) rpRoot.appendChild(el("p", "rp-acc-sum", "🔥 New record: " + RP.best + " right in a row."));
     if (S0.done) rpRoot.appendChild(el("p", "rp-acc-sum", Math.round(100 * S0.right / S0.done) + " % recordadas a la primera"));
     rpRoot.appendChild(el("p", "small", (S0.again ? S0.again + " came back with Otra vez. " : "") + "Streak: " + streakInfo().n + (streakInfo().n === 1 ? " day." : " days.")));
     var b = el("button", "btn", "Volver"); b.type = "button"; b.addEventListener("click", rpHome); rpRoot.appendChild(b);
@@ -3331,13 +3411,14 @@ html.study #t-repaso{padding-top:12px}
     setTimeout(function(){ if (orRun === R && R.i < R.q.length && R.q[R.i] === x) say(x.qt); }, 250);
   }
   function orGrade(x, st){
-    RP.oral[x.id] = { s: st, t: Date.now() }; orRun[st === "ok" ? "ok" : "more"]++;
+    RP.oral[x.id] = { s: st, t: Date.now() }; orRun[st === "ok" ? "ok" : "more"]++; if (st === "ok") snd("ok");
     rpDay(); rpSave(); orMark(x);
     orRun.i++; orDraw();
   }
   function orDone(){
     var R = orRun; orBox.textContent = ""; orBox.className = "or-sim on";
     orBox.appendChild(el("p", "rp-kicker", "Examen oral terminado"));
+    orBox.appendChild(stampEl(sessionWord(R.ok / Math.max(1, R.q.length)))); snd("done");
     orBox.appendChild(el("p", "rp-big", R.ok + " / " + R.q.length + " ✓"));
     orBox.appendChild(el("p", "small", R.more ? (R.more === 1 ? "1 question is marked Practicar más: it comes first next time." : R.more + " questions are marked Practicar más: they come first next time.") : "All answered well. ¡Muy bien!"));
     var row = el("div", "rp-go");
