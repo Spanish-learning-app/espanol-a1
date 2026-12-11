@@ -731,17 +731,17 @@ html.study #t-repaso{padding-top:12px}
 .hoy-calt{margin:0 0 5px}
 .act-days .act-wd{font-family:var(--f-mono);font-size:.62rem;color:var(--muted);text-align:center;line-height:1}
 .act-days .act-wd.now{color:var(--ink);font-weight:700}
-/* Recordatorio card (website app only) */
-.hoy-rem{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.rem-sw{position:relative;width:48px;height:28px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--line);cursor:pointer;padding:0;transition:background .2s}
+/* Recordatorio switch in the header (website app only), left of the theme button */
+.rem-top{position:absolute;top:0;right:46px;height:36px;display:flex;align-items:center;gap:8px}
+.rem-lab{cursor:pointer;font-size:.78rem;font-weight:600;color:var(--ink);white-space:nowrap;user-select:none}
+.rem-sw{position:relative;width:44px;height:26px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--line);cursor:pointer;padding:0;transition:background .2s}
 .rem-sw[aria-checked="true"]{background:var(--blue);border-color:var(--blue)}
-.rem-knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.rem-sw[aria-checked="true"] .rem-knob{transform:translateX(20px)}
-.rem-sw:disabled{opacity:.45;cursor:default}
+.rem-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.rem-sw[aria-checked="true"] .rem-knob{transform:translateX(18px)}
 .rem-sw.busy{opacity:.6}
-.rem-st{margin:6px 0 0}
-.rem-note{margin:6px 0 0;color:var(--muted)}
+.rem-sw:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rem-pop{position:fixed;left:50%;top:64px;transform:translate(-50%,-8px);max-width:min(92vw,440px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;font-size:.88rem;line-height:1.4;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.rem-pop.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 
 </style>
 
@@ -4225,7 +4225,6 @@ html.study #t-repaso{padding-top:12px}
      time slot (12–22 h, every 2 hours) until 15 answers are done that day; the service worker writes the text
      from the state saved here in the cache "remind-state". */
   var REM_URL = "https://espanol-a1-recordatorio.amuqarab29.workers.dev", REM_KEY = "a1-lec136-remind", REM_GOAL = 15;
-  var REM_SLOTS = [12, 14, 16, 18, 20, 22];
   var REM = {}; try { REM = JSON.parse(localStorage.getItem(REM_KEY) || "{}") || {}; } catch (e) {}
   function remSave(){ try { localStorage.setItem(REM_KEY, JSON.stringify(REM)); } catch (e) {} }
   var REM_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -4233,7 +4232,6 @@ html.study #t-repaso{padding-top:12px}
   function remWeb(){ return (location.protocol === "https:" || location.hostname === "localhost") && window.top === window && /github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && REM_URL.indexOf("@@") < 0; }
   function remSupported(){ return remWeb() && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
   function remB64(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
-  function remTimes(){ var m = ("0" + (REM.b * 5)).slice(-2); return REM_SLOTS.map(function(h){ return h + ":" + m; }).join(", "); }
   function remReady(){ return Promise.race([navigator.serviceWorker.ready, new Promise(function(_, no){ setTimeout(function(){ no(new Error("sw")); }, 10000); })]); }
   function remPost(path, body){
     return fetch(REM_URL + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -4285,6 +4283,7 @@ html.study #t-repaso{padding-top:12px}
   /* on start: the service worker may have shown the last reminder (14 days without practice), or the phone may have a new address */
   function remCheck(){
     if (!REM.on || !remSupported()) return;
+    setTimeout(function(){ if (remTop.paint) remTop.paint(); }, 3000);
     caches.open("remind-state").then(function(k){ return k.match("stopped"); }).then(function(r){
       if (r){ caches.open("remind-state").then(function(k){ k.delete("stopped"); }); REM.on = 0; remSave(); remOff(); return; }
       if (Notification.permission !== "granted"){ REM.on = 0; remSave(); return; }
@@ -4296,49 +4295,49 @@ html.study #t-repaso{padding-top:12px}
     }).catch(function(){});
   }
 
-  /* the card at the bottom of Hoy */
-  function remCard(box){
-    if (!remWeb()) return;
-    var sec = appEl("div", "hoy-rem");
-    var row = appEl("div", "rem-row");
-    row.appendChild(appEl("p", "hoy-k2", "Recordatorio"));
-    var sw = appEl("button", "rem-sw"); sw.type = "button"; sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", REM.on ? "true" : "false"); sw.setAttribute("aria-label", "Recordatorio");
+  /* the switch in the header, next to the theme button: "Recordatorio / Reminder" */
+  var remPopEl = null, remPopT = null;
+  function remPop(msg){
+    if (!remPopEl){ remPopEl = appEl("div", "rem-pop"); remPopEl.setAttribute("role", "status"); remPopEl.addEventListener("click", function(){ remPopEl.classList.remove("show"); }); document.body.appendChild(remPopEl); }
+    remPopEl.textContent = msg; remPopEl.classList.add("show");
+    clearTimeout(remPopT); remPopT = setTimeout(function(){ remPopEl.classList.remove("show"); }, 9000);
+  }
+  function remTop(){
+    var top = document.querySelector("header.top"); if (!top || !remWeb() || top.querySelector(".rem-top")) return;
+    var box = appEl("div", "rem-top");
+    var lab = appEl("span", "rem-lab", "Recordatorio / Reminder");
+    var sw = appEl("button", "rem-sw"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Recordatorio / Reminder");
     sw.appendChild(appEl("span", "rem-knob"));
-    row.appendChild(sw); sec.appendChild(row);
-    var st = appEl("p", "hoy-sub rem-st"); sec.appendChild(st);
-    var note = appEl("p", "small rem-note"); sec.appendChild(note);
-    function paint(){
-      sw.setAttribute("aria-checked", REM.on ? "true" : "false");
-      if (REM.on) st.textContent = "Activado · " + remTimes();
-      else st.textContent = "Desactivado";
-      if (!remSupported()){
-        sw.disabled = true;
-        note.textContent = REM_IOS && !REM_STANDALONE
-          ? "On iPhone, reminders work in the installed app: in Safari tap Share › Add to Home Screen, open the app from the Home Screen and switch this on."
-          : "This browser cannot show reminders. Use Chrome on Android, or the app added to the Home Screen on iPhone.";
-        return;
-      }
-      if (Notification.permission === "denied"){
-        note.textContent = "Notifications are blocked for this app. Allow them in the phone settings (Apps › Chrome or this app › Notifications), then switch this on.";
-        return;
-      }
-      note.textContent = "A reminder every 2 hours from 12:00 to 22:00 (Spain time) until you answer " + REM_GOAL + " questions that day. After 14 days without practice the reminders stop. Only this phone's notification address and the last day you practised are stored, no name.";
-    }
+    box.appendChild(lab); box.appendChild(sw);
+    lab.addEventListener("click", function(){ sw.click(); });
+    function paint(){ sw.setAttribute("aria-checked", REM.on ? "true" : "false"); sw.title = REM.on ? "Recordatorio: activado" : "Recordatorio: desactivado"; }
     sw.addEventListener("click", function(){
-      if (sw.disabled || sw.classList.contains("busy")) return;
+      if (sw.classList.contains("busy")) return;
+      if (!remSupported()){
+        remPop(REM_IOS && !REM_STANDALONE
+          ? "On iPhone, reminders work in the installed app: in Safari tap Share › Add to Home Screen, open the app from the Home Screen and switch this on."
+          : "This browser cannot show reminders. Use Chrome on Android, or the app added to the Home Screen on iPhone.");
+        return;
+      }
+      if (!REM.on && Notification.permission === "denied"){
+        remPop("Notifications are blocked for this app. Allow them in the phone settings (Apps › Chrome or this app › Notifications), then switch this on.");
+        return;
+      }
       sw.classList.add("busy");
-      (REM.on ? remOff() : remOn()).then(function(){
-        toast(REM.on ? "Recordatorio activado" : "Recordatorio desactivado");
+      var was = !!REM.on;
+      (was ? remOff() : remOn()).then(function(){
+        if (was) toast("Recordatorio desactivado");
+        else remPop("Recordatorio activado. A reminder every 2 hours from 12:00 to 22:00 until you answer " + REM_GOAL + " questions that day. Only this phone's notification address and the last day you practised are stored, no name.");
       }).catch(function(err){
         REM.on = 0; remSave();
         toast(err && err.message === "denied" ? "Notificaciones bloqueadas" : "No se pudo activar. Inténtalo con conexión.");
       }).then(function(){ sw.classList.remove("busy"); paint(); });
     });
     paint();
-    box.appendChild(sec);
+    top.appendChild(box);
+    remTop.paint = paint;
   }
-  remCheck(); remState();
+  remTop(); remCheck(); remState();
 
   /* ---------- app shell: Hoy card, slim header, phone bottom bar, Study Mode (batch 5) ----------
      Runs inside the engine (appended before its last "})();"), so it uses show, tabBtns, counts, WORDS, RP,
@@ -4484,7 +4483,6 @@ html.study #t-repaso{padding-top:12px}
     });
     prog.appendChild(appEl("p", "small hoy-note", "Palabras: words you remembered for 3 days or more in Repaso. Práctica and Examen: questions answered, and the share right."));
     box.appendChild(prog);
-    if (typeof remCard === "function") remCard(box);
   }
 
   /* remember the last Práctica topic opened, for Continuar */
