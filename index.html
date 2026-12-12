@@ -743,6 +743,34 @@ html.study #t-repaso{padding-top:12px}
 .rem-pop{position:fixed;left:50%;top:64px;transform:translate(-50%,-8px);max-width:min(92vw,440px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;font-size:.88rem;line-height:1.4;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .rem-pop.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 
+/* design136.css — fixes from DESIGN.md ("Cuaderno"), loaded last so it overrides earlier rules.
+   Undo: remove this file from the CSS list in build136.py and rebuild. */
+:root{--line-strong:#828ba4;--on-amber:#ffffff;--tap:48px;--tap-sm:44px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--line-strong:#626b8a;--on-amber:#3a2600}}
+:root[data-theme="dark"]{--line-strong:#626b8a;--on-amber:#3a2600}
+
+/* 1. text on solid amber: 5.1:1 in light, 7.8:1 in dark */
+.nuevo,.chip .nuevo,.vocab small.wl.new,.rp-g.g1{color:var(--on-amber)}
+
+/* 2. borders of things you type into or tap: 3:1 or more (dividers keep --line) */
+.trow input,.rp-in,.rp-ta,.rp-sel select,.accents button,.rp-acc button,.chip,.opt,.sayb,.theme-btn,.sreset,.rem-sw{border-color:var(--line-strong)}
+
+/* 3. no text under 12 px */
+.pick,.hoy-k,.hoy-k2,.vsub,.vsr,.rp-kicker,.rp-g small,.toc h2,.nuevo,.chip .nuevo,.act-days .act-wd,.top .range .xlabel{font-size:.75rem}
+.vocab small.wl{font-size:.75rem}
+
+/* 4. IBM Plex Mono is loaded at 500 only (600 was drawn as fake bold) */
+.vsc,.rp-kicker,.rp-run,.toc h2{font-weight:500}
+
+/* 6. buttons: pressed, disabled and hover states; 48 px main actions; 44 px answer rows on touch screens */
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:default;pointer-events:none}
+@media (hover:hover){.btn:not(.ghost):not(:disabled):hover{filter:brightness(.9)}.btn.ghost:not(:disabled):hover{background:var(--blue-soft)}}
+.hoy-go,.rp-start,.rp-chk{min-height:var(--tap)}
+@media (pointer:coarse){.trow input,.trow .btn{min-height:var(--tap-sm)}}
+/* the 12 px "Mostrar" label is wider: win the space back from the chip padding so "Todo" still fits at 360 px */
+@media (max-width:520px){.top .range .xlabel{letter-spacing:.04em;margin-right:0}.top .range button{padding:5px 6px}}
+
 </style>
 
 <div class="wrap head">
