@@ -1,6 +1,6 @@
 /* Español A1: works offline after the first visit. The page is fetched fresh when online (updates arrive at once);
    pictures are kept once seen. Version names change with each build, so old copies are cleared. */
-var PAGE = "a1-page-62c09b3aad", PICS = "a1-pics-c59b426b97";
+var PAGE = "a1-page-c83bea6134", PICS = "a1-pics-c59b426b97";
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(PAGE).then(function(c){ return c.addAll(["./", "manifest.webmanifest", "icons/icon-192.png"]); }).then(function(){ return self.skipWaiting(); }));
 });
