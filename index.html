@@ -3726,8 +3726,7 @@ html.hx-on .bnav{display:none!important}
       var mb = el("button", "btn ghost", "10 palabras nuevas más"); mb.type = "button";
       mb.addEventListener("click", function(){ budget(); RP.extra = (RP.extra || 0) + 10; rpSave(); rpHome(); }); go.appendChild(mb);
     }
-    var qb = el("button", "btn ghost rp-quick", "Práctica rápida · 10 preguntas"); qb.type = "button";
-    qb.addEventListener("click", rpQuick); go.appendChild(qb);
+    /* Práctica rápida lives in Modos only (Ali, 21 Dec 2026) */
     rpRoot.appendChild(go);
     rpRoot.appendChild(el("p", "small", "Words come from " + RNAME_EN[RR()] + " (change it in Ajustes · Lecciones, below). Your mistakes from Práctica and Examen are always included" + (RP.cleared ? "; " + RP.cleared + " already fixed." : ".")));
 
@@ -4585,10 +4584,10 @@ html.hx-on .bnav{display:none!important}
     all.forEach(orMark);
     var ok = inr.filter(function(x){ return RP.oral[x.id] && RP.oral[x.id].s === "ok"; }).length;
     var more = inr.filter(function(x){ return RP.oral[x.id] && RP.oral[x.id].s === "more"; }).length;
-    var b = el("button", "btn", "Simular examen oral · 5 preguntas"); b.type = "button"; b.addEventListener("click", orStart);
+    var b = el("button", "btn", "Simulacro de examen"); b.type = "button"; b.addEventListener("click", function(){ hubSim(RANGE !== "all" ? RANGE : hubBlk(hubIdx().newL)); });
     orBox.appendChild(b);
-    orBox.appendChild(el("p", "small", "Random questions from " + RNAME_EN[RANGE] + ", read aloud. Answer out loud, then compare with the model answer. " +
-      "Dominadas: " + ok + " of " + inr.length + (more ? " · " + more + " to practise again (they come first)." : ".")));
+    orBox.appendChild(el("p", "small", "The Simulacro is the exam practice: written questions and 5 oral questions read aloud, like the real exam. The oral ones you have to practise again come first. " +
+      "Dominadas: " + ok + " of " + inr.length + (more ? " · " + more + " to practise again." : ".")))
   }
   function orStart(){
     var inr = orItems().filter(function(x){ return inRange(x.r); });
@@ -5005,8 +5004,8 @@ html.hx-on .bnav{display:none!important}
     var topEl = document.querySelector("header.top"); if (topEl) topEl.appendChild(thBtn);
     applyTheme(TH);
 
-    /* Práctica rápida from the Práctica tab */
-    var plede = document.querySelector("#t-practica > p.lede");
+    /* Práctica rápida lives in Modos only (Ali, 21 Dec 2026) */
+    var plede = null;
     if (plede){
       var qbar = document.createElement("div"); qbar.className = "quickbar";
       var qb = document.createElement("button"); qb.type = "button"; qb.className = "btn"; qb.textContent = "Práctica rápida · 10 preguntas";
@@ -5824,7 +5823,6 @@ html.hx-on .bnav{display:none!important}
       startCustom(q, "Fallos", { noLearn: true, empty: "No mistakes saved. ¡Muy bien!" });
     }, nm ? "hot" : "");
     mode("bolt", "Práctica rápida", "10 questions, mixed", function(){ show("repaso", true); rpQuick(); });
-    mode("list", "Por lección", "L" + BLK[b][0] + " … L" + I.top, function(){ hubLx = 0; show("lecciones", true); window.scrollTo(0, 0); });
     mode("topic", "Por tema", "Every Práctica topic", function(){ show("practica", true); window.scrollTo(0, 0); });
     mode("ear", "Escuchar", "Listen to words you know", function(){
       if (!TTS){ toast("No voice in this browser: try Chrome or Edge."); return; }
@@ -5849,9 +5847,11 @@ html.hx-on .bnav{display:none!important}
       for (var a = sets.length - 1; a > 0; a--){ var j = Math.floor(Math.random() * (a + 1)), t = sets[a]; sets[a] = sets[j]; sets[j] = t; }
       W = []; var round = 0;
       while (W.length < 10 && sets.length && round < 5){ sets.forEach(function(o){ if (W.length < 10 && o.ok.length){ var k = o.ok.splice(Math.floor(Math.random() * o.ok.length), 1)[0]; W.push({ part: "w", g: o.g, s: o.s, it: o.s.items[k], pts: 1 }); } }); round++; }
-      var ors = orItems().filter(function(x){ return x.r === blk; });
-      for (var c = ors.length - 1; c > 0; c--){ var j2 = Math.floor(Math.random() * (c + 1)), t2 = ors[c]; ors[c] = ors[j2]; ors[j2] = t2; }
-      O = ors.slice(0, 5).map(function(x){ var h = x.li.closest("ol.oral"), hh = h && h.previousElementSibling, m = hh && /^L(\d+)/.exec(hh.textContent.trim()); return { part: "o", q: x.qt, a: x.a.textContent, n: m ? +m[1] : 0, pts: 2 }; });
+      /* oral part: questions to practise again first, then new ones, then mastered ones (the Oral tab's order) */
+      var ors = orItems().filter(function(x){ return x.r === blk; }), mo = [], fr0 = [], ok0 = [];
+      ors.forEach(function(x){ var m0 = RP.oral && RP.oral[x.id]; (m0 ? (m0.s === "ok" ? ok0 : mo) : fr0).push(x); });
+      ors = orShuffle(mo).concat(orShuffle(fr0), orShuffle(ok0));
+      O = ors.slice(0, 5).map(function(x){ var h = x.li.closest("ol.oral"), hh = h && h.previousElementSibling, m = hh && /^L(\d+)/.exec(hh.textContent.trim()); return { part: "o", q: x.qt, a: x.a.textContent, n: m ? +m[1] : 0, pts: 2, ox: x }; });
     }
     function lecOf(item){ if (item.part === "o") return item.n; var l = hubL(item.s.src); return l.length ? l[0] : 0; }
     function intro(){
@@ -5882,7 +5882,7 @@ html.hx-on .bnav{display:none!important}
           if (it.it.t === "mc") v = chosen;
           else v = inputs.map(function(x){ return x.value.trim(); }).join(", ");
           var g = it.it.t === "mc" ? (v === it.it.a ? "ok" : "bad") : (v.replace(/[,\s]/g, "") ? (grade(it.it, v) || { s: "bad" }).s : "bad");
-          ans.push({ item: it, v: v || "", s: g, p: g === "ok" ? 1 : g === "almost" ? .5 : 0 }); i++; draw();
+          ans.push({ item: it, v: v || "", s: g, p: g === "ok" ? 1 : g === "almost" ? .5 : 0 }); rpDay(); rpSave(); i++; draw();
         });
         if (nb > 1){ qq.classList.add("gapq"); inputs = gapBoxes(qq, it.it.q, "sim"); }
         else {
@@ -5909,7 +5909,10 @@ html.hx-on .bnav{display:none!important}
         if (TTS) setTimeout(function(){ if (fr.ov.isConnected) say(it.q); }, 300);
         fr.foot.appendChild(el("p", "small hx-rate-q", "¿Cómo te ha salido?"));
         var gr = el("div", "hx-rate");
-        [[0, "Mal"], [1, "Regular"], [2, "Bien"]].forEach(function(o){ var bt = hubBtn("btn" + (o[0] === 2 ? "" : " ghost"), o[1] + " · " + o[0], function(){ ans.push({ item: it, v: "", s: o[0] === 2 ? "ok" : o[0] ? "almost" : "bad", p: o[0] }); i++; draw(); }); gr.appendChild(bt); });
+        [[0, "Mal"], [1, "Regular"], [2, "Bien"]].forEach(function(o){ var bt = hubBtn("btn" + (o[0] === 2 ? "" : " ghost"), o[1] + " · " + o[0], function(){
+          ans.push({ item: it, v: "", s: o[0] === 2 ? "ok" : o[0] ? "almost" : "bad", p: o[0] });
+          if (it.ox){ RP.oral = RP.oral || {}; RP.oral[it.ox.id] = { s: o[0] === 2 ? "ok" : "more", t: Date.now() }; try { orMark(it.ox); } catch (e) {} }
+          rpDay(); rpSave(); i++; draw(); }); gr.appendChild(bt); });
         fr.foot.appendChild(gr);
       }
     }
@@ -6021,6 +6024,7 @@ html.hx-on .bnav{display:none!important}
     else if (name === "lecciones") hubLecciones();
     else if (name === "practicar") hubPracticar();
     else if (name === "progreso") hubProgreso();
+    else if (name === "oral" && !orRun) orHome();          /* Dominadas count after a Simulacro */
     hubRangeNote(name);
   }
   function hubRefresh(){ if (hubCur) hubShow(hubCur); }
