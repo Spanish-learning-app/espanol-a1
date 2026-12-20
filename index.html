@@ -731,7 +731,7 @@ html.study #t-repaso{padding-top:12px}
   .bnav button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   /* the top strip shows only the tabs of the current group (R4: Hoy · Progreso, Estudiar, Practicar) */
-  html[data-grp="lecciones"] nav.tabs,html[data-grp="repaso"] nav.tabs{display:none}
+  html[data-grp="lecciones"] nav.tabs .tl,html[data-grp="repaso"] nav.tabs .tl{display:none}   /* only Buscar shows there */
   html[data-grp="hoy"] nav.tabs .tl button:not([data-g="hoy"]),
   html[data-grp="estudiar"] nav.tabs .tl button:not([data-g="estudiar"]),
   html[data-grp="practicar"] nav.tabs .tl button:not([data-g="practicar"]){display:none}
@@ -1068,7 +1068,7 @@ html.hx-on .bnav{display:none!important}
   <button type="button" role="tab" data-go="vocab">Vocabulario</button>
   <button type="button" role="tab" data-go="numeros">Números y hora</button>
   <button type="button" role="tab" data-go="espana">España</button>
-  <button type="button" role="tab" data-go="practicar">Practicar</button>
+  <button type="button" role="tab" data-go="practicar">Modos</button>
   <button type="button" role="tab" data-go="practica">Práctica</button>
   <button type="button" role="tab" data-go="examen">Examen</button>
   <button type="button" role="tab" data-go="oral">Oral</button>
@@ -5160,7 +5160,7 @@ html.hx-on .bnav{display:none!important}
     if (name !== "repaso") appStudy(false);
     /* the strip scrolls so the open tab is fully visible */
     var tl = document.querySelector(".tabs .tl"), cur = tl && tl.querySelector("button[aria-selected='true']");
-    if (tl && cur && tl.scrollWidth > tl.clientWidth) tl.scrollLeft = Math.max(0, cur.offsetLeft - (tl.clientWidth - cur.offsetWidth) / 2);
+    if (tl && cur && tl.scrollWidth > tl.clientWidth){ var x0 = cur.getBoundingClientRect().left - tl.getBoundingClientRect().left + tl.scrollLeft; tl.scrollLeft = Math.max(0, x0 - (tl.clientWidth - cur.offsetWidth) / 2); }
   }
 
   /* first visit to a tab: its "how it works" text shows as a tip card with Entendido; after that a small
@@ -5730,7 +5730,6 @@ html.hx-on .bnav{display:none!important}
     var t = el("div", "grow"); t.appendChild(el("p", "hub-sub", d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))); t.appendChild(el("h2", "hub-h1", "¡Hola!")); hd.appendChild(t);
     var sk = el("span", "hub-streak" + (si.today ? " on" : "")); sk.innerHTML = hubSvg("flame", 16); sk.appendChild(document.createTextNode(si.n ? si.n + (si.n === 1 ? " día" : " días") : "Empieza hoy")); sk.title = si.today ? "Today already counts." : "Study today to keep it going."; hd.appendChild(sk);
     box.appendChild(hd);
-    var sf = hubBtn("hub-sfield", "Buscar palabra, regla o frase", function(){ if (window.__a1search) window.__a1search.open(); }, "search"); box.appendChild(sf);
 
     var c = counts(), due = c.dueW + c.dueQ, ans = RP.days[today()] || 0;
     var card = el("section", "hub-card hub-plan"); card.setAttribute("aria-label", "Tu plan de hoy");
@@ -5815,7 +5814,7 @@ html.hx-on .bnav{display:none!important}
   function hubPracticar(){
     var root = document.getElementById("px"); if (!root) return;
     root.textContent = "";
-    var hd = el("div", "hub-hd"); hd.appendChild(el("p", "hub-sub", "Elige cómo")); hd.appendChild(el("h2", "hub-h1", "Practicar")); root.appendChild(hd);
+    var hd = el("div", "hub-hd"); hd.appendChild(el("p", "hub-sub", "Practicar")); hd.appendChild(el("h2", "hub-h1", "Modos")); root.appendChild(hd);
     var I = hubIdx(), b = hubBlk(I.newL), nm = Object.keys(RP.mq).length;
     var g = el("div", "hub-modes");
     function mode(ico, t, s, fn, cls){ var m = el("button", "hub-mode" + (cls ? " " + cls : "")); m.type = "button"; m.innerHTML = hubSvg(ico, 28); var tx = el("div"); tx.appendChild(el("b", "", t)); tx.appendChild(el("span", "small muted", s)); m.appendChild(tx); m.addEventListener("click", fn); g.appendChild(m); return m; }
