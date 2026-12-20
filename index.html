@@ -730,12 +730,12 @@ html.study #t-repaso{padding-top:12px}
   .bnav button[aria-current="page"]{color:var(--blue);background:var(--blue-soft)}
   .bnav button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-  /* the top strip shows only the tabs of the current group; Buscar lives in the bottom bar */
-  nav.tabs .sbtn{display:none}
-  html[data-grp="inicio"] nav.tabs,html[data-grp="repaso"] nav.tabs{display:none}
+  /* the top strip shows only the tabs of the current group (R4: Hoy · Progreso, Estudiar, Practicar) */
+  html[data-grp="lecciones"] nav.tabs,html[data-grp="repaso"] nav.tabs{display:none}
+  html[data-grp="hoy"] nav.tabs .tl button:not([data-g="hoy"]),
   html[data-grp="estudiar"] nav.tabs .tl button:not([data-g="estudiar"]),
   html[data-grp="practicar"] nav.tabs .tl button:not([data-g="practicar"]){display:none}
-  html[data-grp="estudiar"] nav.tabs .tl,html[data-grp="practicar"] nav.tabs .tl{justify-content:flex-start}
+  html[data-grp="hoy"] nav.tabs .tl,html[data-grp="estudiar"] nav.tabs .tl,html[data-grp="practicar"] nav.tabs .tl{justify-content:flex-start}
   .toast,#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 
@@ -830,6 +830,222 @@ html.study #t-repaso{padding-top:12px}
 .xsec.solo>header>h2,.xsec.solo>header>h3,.xsec.solo>header>.les,.xsec.solo>header>.sscore{display:none}
 .xsec.solo>header{justify-content:flex-end}
 
+/* ---------- R3 + R4 (20 Dec 2026): rounds, Lecciones, Plan de hoy, Practicar, Simulacro, Progreso ---------- */
+header.top .range{display:none!important}
+#lx .range{display:flex!important;flex-wrap:wrap;gap:6px;margin:4px 0 4px}
+.hub-hd{margin:4px 0 14px}
+.hub-row{display:flex;align-items:center;gap:10px}
+.hub-row>.grow,.grow{flex:1 1 auto;min-width:0}
+.hub-sub{margin:0;font:500 .78rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hub-h1{margin:2px 0 0;font:800 1.6rem/1.15 var(--f-display);color:var(--ink)}
+.hub-k{margin:0 0 8px;font:500 .74rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hub-note{margin:4px 0 14px;color:var(--muted)}
+.hub-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px;margin:0 0 14px}
+.hub-card>b{display:block;font-size:1.05rem}
+.hub-mbar{display:block;height:6px;border-radius:999px;background:var(--blue-soft);overflow:hidden;margin:6px 0 0;min-width:40px}
+.hub-mbar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.hub-mbar.good i{background:var(--green)}.hub-mbar.mid i{background:var(--amber)}.hub-mbar.bad i{background:var(--red)}
+.hub-row .hub-mbar{margin:0}
+.tag-new,.tag-ok{display:inline-block;font:700 .72rem var(--f-body);letter-spacing:.04em;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tag-new{background:var(--amber);color:#3a2600;text-transform:uppercase;font-size:.66rem;letter-spacing:.06em;font-weight:800}
+.tag-ok{background:var(--green-soft);color:var(--green-ink,var(--green))}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--blue);font:600 .88rem var(--f-body);cursor:pointer;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+.linkbtn:focus-visible,.hub-lrow:focus-visible,.hub-lt:focus-visible,.hub-mode:focus-visible,.hub-hc:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.sm{padding:6px 12px;font-size:.88rem;min-height:var(--tap-sm,36px)}
+.hub-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Lecciones */
+.hub-bk{margin:14px 0 4px}
+.hub-bk:first-child{margin-top:0}
+.hub-lrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px dashed var(--line);padding:12px 2px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.hub-lrow:hover{background:var(--blue-soft)}
+.hub-list .hub-lrow:first-child,.hub-bk+.hub-lrow{border-top:0}
+.hub-lrow.next{cursor:default;color:var(--muted)}
+.hub-lrow.next:hover{background:none}
+.hub-lnum{font:800 1.35rem var(--f-display);min-width:52px;color:var(--blue)}
+.hub-lrow.next .hub-lnum{color:var(--muted)}
+.hub-lmid{flex:1 1 auto;min-width:0}
+.hub-lmid b{display:block;font-weight:700;overflow-wrap:anywhere}
+.hub-back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--blue);font:600 .95rem var(--f-body);padding:6px 4px 6px 0;margin:0 0 6px;cursor:pointer;min-height:var(--tap-sm,36px)}
+.hub-lhead{display:flex;align-items:center;gap:14px;margin:0 0 8px}
+.hub-lbig{font:800 2.6rem/1 var(--f-display);color:var(--blue)}
+.hub-lht .hub-h1{font-size:1.35rem}
+.hub-prow{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.hub-prow .hub-mbar{flex:1;margin:0}
+.hub-seg{display:flex;gap:4px;background:var(--blue-soft);border-radius:12px;padding:4px;margin:0 0 16px}
+.hub-seg button{flex:1 1 0;border:0;background:none;border-radius:9px;padding:9px 8px;font:700 .88rem var(--f-body);color:var(--blue);cursor:pointer;min-height:40px}
+.hub-seg button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hub-route{list-style:none;margin:0;padding:0}
+.hub-route>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.hub-step{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 .85rem var(--f-mono);background:var(--card);border:1.5px solid var(--line-strong,var(--line));color:var(--muted);margin-top:12px}
+li.done>.hub-step{background:var(--green);border-color:var(--green);color:#fff}
+li.cur>.hub-step{background:var(--blue);border-color:var(--blue);color:#fff}
+.hub-wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0 0}
+.hub-wt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:8px 6px;min-width:0;background:var(--card)}
+.hub-wt img{width:60px;height:60px;object-fit:contain;border-radius:6px;background:#fff}
+.hub-wi{width:60px;height:60px;display:grid;place-items:center;font:800 1.5rem var(--f-display);color:var(--blue);background:var(--blue-soft);border-radius:6px}
+.hub-wt b{font-size:.9rem;overflow-wrap:anywhere}
+.hub-wt span:last-child{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.hub-wt.seen{border-color:var(--green)}
+.hub-fold{border-top:1px dashed var(--line);padding:2px 0}
+.hub-fold:first-of-type{border-top:0}
+.hub-fold>summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;align-items:center;gap:8px;min-height:var(--tap-sm,36px)}
+.hub-fold>summary::-webkit-details-marker{display:none}
+.hub-fold>summary::before{content:"+";font:700 1.1rem var(--f-mono);color:var(--blue);width:1em;flex:none}
+.hub-fold[open]>summary::before{content:"–"}
+.hub-fold.sm>summary{font-weight:600;padding:4px 0;font-size:.88rem;color:var(--blue)}
+.hub-clone{padding:0 0 10px;overflow-x:auto}
+.hub-set{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.hub-set:first-of-type{border-top:0}
+.hub-set b{display:block;overflow-wrap:anywhere}
+.hub-setd{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.hub-xnote{margin:8px 0 0}
+.hub-oral{margin:0;padding-left:1.2em}
+.hub-es{width:100%}
+.hub-fr{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.hub-fr:first-of-type{border-top:0}
+.hub-frq{font-weight:700}
+.hub-mis{margin:6px 0;font-size:.92rem}
+.hub-mis s{color:var(--red)}
+
+/* Hoy */
+.hub-hoy{margin:0 0 22px}
+.hub-streak{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:.85rem;padding:5px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);white-space:nowrap}
+.hub-streak.on{background:var(--green-soft);color:var(--green-ink,var(--green))}
+.hub-sfield{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid var(--line-strong,var(--line));border-radius:12px;background:var(--card);color:var(--muted);font:500 1rem var(--f-body);padding:11px 14px;margin:0 0 14px;cursor:pointer;min-height:48px;text-align:left}
+.hub-sfield:hover{border-color:var(--blue)}
+.hub-goal{display:flex;align-items:center;gap:14px}
+.hub-goal p{margin:0}
+.hub-goal b{display:block;font-size:1.1rem}
+.hub-ring svg .tr{fill:none;stroke:var(--blue-soft);stroke-width:8}
+.hub-ring svg .fg{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round}
+.hub-ring svg text{font:800 20px var(--f-display);fill:var(--ink)}
+.hub-pk{margin-top:16px}
+.hub-plan-l{list-style:none;margin:0;padding:0}
+.hub-plan-l>li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.hub-plan-l>li:first-child{border-top:0}
+.hub-plan-l>li .hub-step{margin:0;flex:none}
+.hub-plan-l b{display:block}
+.hub-plan-l .small{display:block;overflow-wrap:anywhere}
+.hub-plan-l>li.done b{color:var(--muted)}
+.hub-go{border:1.5px solid var(--blue);background:var(--card);color:var(--blue);border-radius:999px;font:700 .85rem var(--f-body);padding:7px 14px;cursor:pointer;min-height:var(--tap-sm,36px);white-space:nowrap}
+.hub-go:hover{background:var(--blue-soft)}
+li.cur .hub-go{background:var(--blue);color:var(--paper)}
+.hub-cont{margin-top:10px}
+.hub-alldone{margin:10px 0 0}
+.hub-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hub-lt{position:relative;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:7px 7px 8px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);text-align:left;min-height:48px}
+.hub-lt b{font:800 1rem var(--f-display)}
+.hub-lt .hub-mbar{margin:0;min-width:0}
+.hub-lt.cur{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.hub-lt.next{border-style:dashed;cursor:default;color:var(--muted);background:none}
+.hub-lt .nw{position:absolute;top:-8px;right:4px;font:700 .62rem var(--f-body);background:var(--amber);color:var(--card);border-radius:999px;padding:1px 6px}
+.hub-exam{display:flex;align-items:center;gap:14px}
+.hub-ready{text-align:center;display:flex;flex-direction:column}
+.hub-big{font:800 1.8rem/1 var(--f-display);color:var(--blue);white-space:nowrap}
+.hub-rnote2{margin:-6px 0 10px}
+
+/* Practicar */
+.hub-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.hub-mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;cursor:pointer;color:var(--ink);font:inherit;min-height:96px}
+.hub-mode:hover{border-color:var(--blue)}
+.hub-mode svg{color:var(--blue)}
+.hub-mode b{font-size:1rem}
+.hub-mode.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;background:var(--blue);border-color:var(--blue);color:var(--paper);min-height:72px}
+.hub-mode.wide svg,.hub-mode.wide .muted{color:var(--paper)}
+.hub-mode.wide .small{opacity:.9}
+.hub-mode.wide b{display:block}
+.hub-mode.hot{border-color:var(--red)}
+.hub-mode.hot svg{color:var(--red)}
+.hub-tl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.hub-tl:first-of-type{border-top:0}
+.hub-tl b{display:block;overflow-wrap:anywhere}
+
+/* Progreso */
+.hub-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.hub-stat{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 10px;text-align:center}
+.hub-stat b{display:block;font:800 1.6rem/1.1 var(--f-display);color:var(--blue)}
+.hub-stat span{font-size:.78rem;color:var(--muted)}
+.hub-heat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.hub-hc{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font:600 .72rem var(--f-mono);border:1px solid transparent;color:var(--ink);padding:0;cursor:pointer;
+  background:color-mix(in srgb,var(--green) calc(12% + var(--m,0) * 60%),var(--card))}
+.hub-hc.top{background:var(--green);color:#fff}
+.hub-hc.next{border:1.5px dashed var(--line);background:none;color:var(--muted);cursor:default}
+.hub-chart{display:block;max-width:420px}
+.hub-chart rect.b{fill:var(--blue);opacity:.55}.hub-chart rect.b0{fill:var(--blue)}
+.hub-chart text{font:600 11px var(--f-mono);fill:var(--muted)}
+.hub-chart text.v{fill:var(--ink)}
+.hub-simr{margin:4px 0}
+
+/* range note on Estudiar and Practicar */
+.hub-rnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--blue-soft);border-radius:10px;padding:6px 12px;margin:0 0 12px;font-size:.88rem;font-weight:600}
+.hub-rnote span{margin-right:auto}
+
+/* full-screen frame: Práctica rounds, Simulacro, one Oral question */
+html.hx-on{overflow:hidden}
+html.hx-on .bnav{display:none!important}
+.hx{position:fixed;inset:0;z-index:85;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hx-in{max-width:640px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));min-height:100%;display:flex;flex-direction:column}
+.hx-hd{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hx-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.hx-x:hover{background:var(--blue-soft)}
+.hx-x:focus-visible{outline:3px solid var(--blue)}
+.hx-bar{flex:1 1 auto;height:8px;border-radius:999px;background:var(--blue-soft);overflow:hidden}
+.hx-bar i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .25s}
+.hx-left{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.hx-extra{display:flex;align-items:center}
+.hx-all{font-size:.85rem;white-space:nowrap}
+.hx-timer{font-weight:700;font-size:.95rem;color:var(--ink);padding:2px 8px;border-radius:8px;background:var(--blue-soft)}
+.hx-timer.low{background:var(--red-soft);color:var(--red)}
+.hx-body{flex:1 0 auto;padding:16px 0 8px}
+.hx-foot{position:sticky;bottom:0;background:var(--paper);padding:10px 0 6px;display:flex;flex-direction:column;gap:8px}
+.hx-k{margin:0 0 8px;font:500 .74rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hx-intro{margin:0 0 10px;color:var(--muted)}
+.hx-q{font:700 1.2rem/1.4 var(--f-body);margin:4px 0 10px;color:var(--ink)}
+.hx-items{list-style:none;margin:0;padding:0}
+.hx-items>li.item{border:0;padding:0;margin:0}
+.hx-items>li.item .q{font-size:1.15rem}
+.hx-items>li.item .fb{font-size:1rem}
+.hx-keys{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.hx-keys button{min-width:40px;min-height:40px;border:1px solid var(--line-strong,var(--line));background:var(--card);border-radius:8px;font:600 1rem var(--f-body);color:var(--ink);cursor:pointer}
+.hx-go.ok{background:var(--green);border-color:var(--green);color:#fff}
+.hx-go.almost{background:var(--amber);border-color:var(--amber);color:var(--on-amber,#fff)}
+.hx-go.bad{background:var(--red);border-color:var(--red);color:#fff}
+.hx-in input.hx-in,.hx-body input.hx-in{display:block;width:100%;font:600 1.1rem var(--f-body);padding:12px 14px;border:1.5px solid var(--line-strong,var(--line));border-radius:12px;background:var(--card);color:var(--ink);margin:6px 0 0}
+.hx-opts{display:grid;gap:8px;margin:8px 0 0}
+.hx-opts .opt{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:48px}
+.hx-opts .opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.hx-n{font:600 .75rem var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.hx-rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hx-rate-q,.hx-nofb{margin:0;text-align:center}
+.hx-end{text-align:center;padding:10px 0}
+.hx-score{font:800 2.4rem/1.1 var(--f-display);margin:6px 0;color:var(--ink)}
+.hx-left{text-align:left}
+.hx-end .hx-k.hx-left{margin-top:18px}
+.hx-end .hub-tl{text-align:left}
+.hx-miss{list-style:none;margin:0;padding:0;text-align:left}
+.hx-miss li{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:2px}
+.hx-miss s{color:var(--red)}
+.hx-acts{display:grid;gap:8px}
+.hub-tbl{width:100%;border-collapse:collapse;margin:8px 0}
+.hub-tbl td{padding:8px 6px;border-top:1px solid var(--line)}
+.hub-tbl td.b{font-weight:700}
+.hx-start{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 14px;padding:10px 12px;border-radius:12px;background:var(--blue-soft)}
+.hx-start .small{color:var(--ink)}
+.rp-stamp.soft{transform:none}
+@media (max-width:420px){ .hub-strip{grid-template-columns:repeat(4,minmax(0,1fr))} .hub-lbig{font-size:2.1rem} }
+@media (min-width:900px){ #t-lecciones,#t-practicar,#t-progreso,#hoy2{max-width:760px} }
+
+.hub-row .linkbtn{white-space:nowrap;flex:none}
+.hx-acts .btn,.hx-foot>.btn,.hx-rate .btn{width:100%}
+.hx-items>li.item{grid-template-columns:1fr}
+.hx-items>li.item::before{display:none}
+.hub-mode>div{display:flex;flex-direction:column;gap:2px}
+.hub-tlt b{display:inline}
+.hub-tlt span{font-size:.85rem;color:var(--muted)}
+.hub-hoy>.btn,.hub-card>.btn{width:100%}
+
 </style>
 
 <div class="wrap head">
@@ -841,16 +1057,19 @@ html.study #t-repaso{padding-top:12px}
   </header>
 </div>
 <nav class="tabs" aria-label="Sections"><div class="in"><button type="button" class="sbtn" data-sx-open aria-label="Buscar (search)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Buscar</span></button><div class="tl" role="tablist">
-  <button type="button" role="tab" data-go="resumen">Inicio</button>
+  <button type="button" role="tab" data-go="resumen">Hoy</button>
+  <button type="button" role="tab" data-go="lecciones">Lecciones</button>
   <button type="button" role="tab" data-go="repaso">Repaso</button>
   <button type="button" role="tab" data-go="reglas">Reglas</button>
   <button type="button" role="tab" data-go="frases">Frases</button>
   <button type="button" role="tab" data-go="vocab">Vocabulario</button>
   <button type="button" role="tab" data-go="numeros">Números y hora</button>
   <button type="button" role="tab" data-go="espana">España</button>
+  <button type="button" role="tab" data-go="practicar">Practicar</button>
   <button type="button" role="tab" data-go="practica">Práctica</button>
   <button type="button" role="tab" data-go="examen">Examen</button>
   <button type="button" role="tab" data-go="oral">Oral</button>
+  <button type="button" role="tab" data-go="progreso">Progreso</button>
 </div></div></nav>
 <div id="sx" class="sx" role="dialog" aria-modal="true" aria-label="Buscar" hidden>
   <div class="sx-in">
@@ -882,6 +1101,7 @@ html.study #t-repaso{padding-top:12px}
 <li><a data-go="oral" href="#oral"><b>Oral</b></a> speaking practice with model answers</li>
 </ul>
 <details class="credits"><summary>Créditos de las fotos</summary><p>Pictures for 346 words come from Wikimedia Commons, Pexels and Pixabay under free licences; some are cropped or have their background removed. Pictures under a CC BY-SA licence are shared under the same licence. All other pictures come from the course slides or are original drawings.</p><ul><li><b>a rayas</b> — Robert Sheie, <a href="https://commons.wikimedia.org/wiki/File:Paul_Smith_striped_shirt.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>abrazar</b> — The United States Senate - Office of Senator Kyrsten Sinema, <a href="https://commons.wikimedia.org/wiki/File:Kyrsten_Sinema_hugging_a_woman.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>afónico/a</b> — Gustavo Fring, <a href="https://www.pexels.com/photo/man-touching-his-neck-while-holding-a-ceramic-mug-4975675/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>agachado/a</b> — Carlos Urbano Rojas, <a href="https://www.pexels.com/photo/a-young-man-in-a-denim-outfit-posing-on-the-street-26988472/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>agotado/a</b> — Vitaly Gariev, <a href="https://www.pexels.com/photo/exhausted-worker-sleeping-at-desk-late-night-36713392/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>alimentarse bien</b> — HaJunkiyada, <a href="https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Healthy_Breakfast_with_Boiled_Egg,_Avocado,_and_Israeli_Salad.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>almorzar</b> — Bill Branson (Photographer), <a href="https://commons.wikimedia.org/wiki/File:Couple_eating_lunch.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>ancho/a ↔ estrecho/a (left)</b> — Clashmaker, <a href="https://commons.wikimedia.org/wiki/File:Highway_401.png" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>ancho/a ↔ estrecho/a (right)</b> — Frank Kovalchek from USA, <a href="https://commons.wikimedia.org/wiki/File:Talk_about_narrow_alleys!_Cordoba,_Spain_(53529573583).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>aplaudir</b> — Gilad Kavalerchik, <a href="https://commons.wikimedia.org/wiki/File:Fake_Conference_-_Wikimedia_Israel_%26_Reichman_University_-_Audience_Claps.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>arreglarse</b> — Jill Wellington, <a href="https://www.pexels.com/photo/woman-using-hair-brush-39250/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>asistir (a)</b> — Mammysou17, <a href="https://commons.wikimedia.org/wiki/File:Audience_during_the_Language_Diversity_Conference_2026.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>ayudar</b> — Shane T. McCoy, <a href="https://commons.wikimedia.org/wiki/File:2015_Law_Enforcement_Explorers_Conference_helping_another_explorer_over_the_wall.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>bajar</b> — TurnOnTheNight, <a href="https://commons.wikimedia.org/wiki/File:A_couple_walking_down_the_stairs_of_footbridge_20240427124012.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>barrer</b> — U.S. Navy photo by Mass Communication Specialist 3rd Class John Suits, <a href="https://commons.wikimedia.org/wiki/File:US_Navy_081128-N-2456S-049_Aviation_Boatswain%27s_Mate_(Fuels)_Melanie_Anaya,_from_Bronx,_N.Y.,_cleans_floor_mats_on_the_flight_deck_in_preparation_for_the_upcoming_Maintenance_Material_Management_(3M)_inspection_aboard_the_aircr.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>bañar</b> — Tom Reynolds from Melbourne, Australia, <a href="https://commons.wikimedia.org/wiki/File:Smiling_baby_bathing_in_a_blue_plastic_tub_(3132959300).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>beber</b> — Beendy234, <a href="https://commons.wikimedia.org/wiki/File:Drinking_clean_water.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>brillante</b> — pixabay, <a href="https://commons.wikimedia.org/wiki/File:CVD_Diamond.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>bucear</b> — Soljaguar, <a href="https://commons.wikimedia.org/wiki/File:Underwater_photograph_of_a_recreational_scuba_diver_in_Playa_del_Carmen_2006.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>caerse (me he caído)</b> — Alexas Fotos, <a href="https://www.pexels.com/photo/a-person-in-blue-denim-jeans-stepping-on-banana-peel-9521952/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>caluroso/a</b> — Pabitra Sarkar, <a href="https://www.pexels.com/photo/a-close-up-shot-of-a-boy-with-wet-a-face-5799975/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>cenar</b> — PattayaPatrol, <a href="https://commons.wikimedia.org/wiki/File:DSC_7089_Three_friends_laugh_and_toast_over_drinks_during_a_lively_evening_dinner_at_a_cozy_plant-filled_restaurant.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>claro/a ↔ oscuro/a (left)</b> — TheUltimateGrass, <a href="https://commons.wikimedia.org/wiki/File:Dark_to_light_blue_sky.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>claro/a ↔ oscuro/a (right)</b> — PapiPijuan, <a href="https://commons.wikimedia.org/wiki/File:A_Very_Dark_Blue_Night_Sky.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>comenzar (comienzo)</b> — Sport the library, <a href="https://commons.wikimedia.org/wiki/File:261000_-_Athletics_track_Lisa_Llorens_starting_blocks_-_3b_-_2000_Sydney_race_photo.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>comer</b> — CIAT, <a href="https://commons.wikimedia.org/wiki/File:Agrosalud8_(3972123507).jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>comer sano</b> — Thirdman, <a href="https://www.pexels.com/photo/a-woman-in-white-dress-and-cardigan-sweater-smiling-while-holding-a-bowl-of-fresh-salad-5054090/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>comprar online</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Person_using_a_credit_card_to_make_an_online_purchase_on_a_laptop_at_home.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>conducir (conduzco)</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Driver_holding_key_near_steering_wheel_in_Volkswagen_car_while_starting_the_engine.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>conectar</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Charging_a_laptop_with_a_USB_cable_on_a_wooden_table_in_a_cozy_environment_during_daytime.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>cultivar</b> — Greta Hoffman, <a href="https://www.pexels.com/photo/person-planting-green-plants-in-ground-7728874/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>de estilo gótico</b> — Jose Luis Filpo Cabana, <a href="https://commons.wikimedia.org/wiki/File:Catedral_de_Burgos._Fachada_occidental.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>de lunares</b> — Jessica Kay Murray, <a href="https://commons.wikimedia.org/wiki/File:Button_up_polka_dot_dress.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>de manga larga · de manga corta (left)</b> — Spreadshirt, <a href="https://commons.wikimedia.org/wiki/File:Men%27s_long-sleeve_T-shirt.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>de manga larga · de manga corta (right)</b> — Alexandru Molnar, <a href="https://www.pexels.com/photo/man-in-white-shirt-with-hand-on-his-waist-7597490/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>dejar de fumar</b> — Alexas_Fotos, <a href="https://pixabay.com/photos/cigarette-broken-unhealthy-smoking-3112660/" rel="noopener" target="_blank">Pixabay Content License</a> (Pixabay)</li><li><b>desayunar</b> — Toa Heftiba heftiba, <a href="https://commons.wikimedia.org/wiki/File:Breakfast_in_bed_(Unsplash).jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>descansar</b> — Joakim Berndes, <a href="https://commons.wikimedia.org/wiki/File:Relaxing_in_the_hammock_by_the_sea_near_Almedalen.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>descapotable</b> — Ermell, <a href="https://commons.wikimedia.org/wiki/File:VW_1300_Karmann-Ghia_Cabriolet_(Typ_14)_ADAC_Deutschland_Klassik_2018_6290579.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>despierto/a ↔ dormido/a (left)</b> — Andrea Piacquadio, <a href="https://www.pexels.com/photo/calm-woman-lying-in-bed-in-morning-at-home-3807985/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>despierto/a ↔ dormido/a (right)</b> — Kampus Production, <a href="https://www.pexels.com/photo/beautiful-woman-sleeping-on-bed-5990954/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>dibujar</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Child_drawing_with_color_pencils_from_above.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>doler (me duele)</b> — myUpchar, <a href="https://commons.wikimedia.org/wiki/File:A_man_suffering_from_Toothache.png" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>dormir (duermo)</b> — rachel CALAMUSA at the Wayback Machine, <a href="https://commons.wikimedia.org/wiki/File:Sleeping-girl.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>echar la siesta</b> — Polina Zimmerman, <a href="https://www.pexels.com/photo/woman-lying-on-couch-3958566/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>ejercitarse</b> — Antoni Shkraba, <a href="https://www.pexels.com/photo/person-in-black-activewear-exercising-5149176/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el abecedario</b> — RDNE Stock project, <a href="https://www.pexels.com/photo/horizontal-alphabet-chart-on-wall-8499573/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el alcohol en gel</b> — Anna Shvets, <a href="https://www.pexels.com/photo/woman-in-white-shirt-holding-clear-container-3986970/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el alpinismo</b> — Martin, <a href="https://commons.wikimedia.org/wiki/File:Climber_Summit_Manaslu_8163m.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>el alumno</b> — Pavel Danilyuk, <a href="https://www.pexels.com/photo/8423063/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el ambulatorio</b> — Ricardo Ricote Rodríguez, <a href="https://commons.wikimedia.org/wiki/File:Ambulatorio_de_la_Seguridad_Social,_%22Hermanos_Garcia_Noblejas%22_-_panoramio.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>el analgésico</b> — Etatics Inc., <a href="https://www.pexels.com/photo/white-tablets-in-close-up-shot-12585202/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el análisis de sangre</b> — Tannim101, <a href="https://commons.wikimedia.org/wiki/File:Vacutainer_blood_bottles.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>el arándano</b> — Evan-Amos, <a href="https://commons.wikimedia.org/wiki/File:Blueberries-In-Pack.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el asma</b> — NIAID, <a href="https://commons.wikimedia.org/wiki/File:Asthma_Inhaler_(29172634251).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el balcón</b> — Bernard Gagnon, <a href="https://commons.wikimedia.org/wiki/File:Balconies_on_Norzin_Lam,_Thimphu.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el baloncesto</b> — MrX, <a href="https://commons.wikimedia.org/wiki/File:Isolated_basketball.png" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el bar</b> — Scala.Amsterdam, <a href="https://commons.wikimedia.org/wiki/File:Scala_Bar_Vierkant_MargotdeHeide.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el bate</b> — Wikideas1, <a href="https://commons.wikimedia.org/wiki/File:Custom_wood_bat_01.webp" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el bazo</b> — Courtesy of NIAID Ryan Kissinger, <a href="https://commons.wikimedia.org/wiki/File:Human_Spleen_(NIH_BioArt_243).png" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el bikini</b> — Quincy Morgan , Temaki contributors, <a href="https://commons.wikimedia.org/wiki/File:Swim_bra_and_swim_briefs_Pinhead_icon.svg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el billete (de avión)</b> — Airline, <a href="https://commons.wikimedia.org/wiki/File:United_Airlines_-_boarding_pass_UA926_San_Francisco-Frankfurt_2014-09-15.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el bordillo</b> — StockyPics, <a href="https://commons.wikimedia.org/wiki/File:Curb_in_the_street_(23394444552).jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el béisbol</b> — Dave Herholz from St. Louis, USA, <a href="https://commons.wikimedia.org/wiki/File:Heyward_lines_into_double_play_(28356212176).jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>el cabestrillo</b> — cottonbro studio, <a href="https://www.pexels.com/photo/person-with-blue-bandage-on-his-injured-arm-7140013/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el calendario</b> — Claudio Elias, <a href="https://commons.wikimedia.org/wiki/File:WallCalendar.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el calor</b> — Andrea Piacquadio, <a href="https://www.pexels.com/photo/man-in-blue-crew-neck-t-shirt-while-pouring-water-on-his-face-3776806/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el capullo</b> — Retepwal, <a href="https://commons.wikimedia.org/wiki/File:Monarch_butterfly_chrysalis.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el castillo</b> — Thomas Wolf , www.foto-tw.de, <a href="https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_2013.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el centro comercial</b> — Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Large_interior_view_of_Plaza_Singapura_Shopping_mall_Orchard_Road_Singapore.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el cerebro</b> — Courtesy of NIAID Ryan Kissinger, <a href="https://commons.wikimedia.org/wiki/File:Brain_Lateral_(NIH_BioArt_60).png" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el cochinillo</b> — Mk2010, <a href="https://commons.wikimedia.org/wiki/File:Roast_suckling_pig.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el compañero / la compañera (de clase)</b> — Green odette, <a href="https://www.pexels.com/photo/two-students-studying-together-in-classroom-32279018/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el concierto</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Live_rock_concert_featuring_musicians_playing_electric_guitars_on_stage_at_night_with_vibrant_lights_and_an_enthusiastic_crowd_present.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el continente</b> — ChristianPluto, <a href="https://commons.wikimedia.org/wiki/File:World_Map_with_continents_and_borders.png" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el corazón</b> — Courtesy of NIAID Ryan Kissinger, <a href="https://commons.wikimedia.org/wiki/File:Human_Heart_(NIH_BioArt_228_-_630872).png" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el cuento</b> — Oscar del Pozo / European Commission Audiovisual Service, <a href="https://commons.wikimedia.org/wiki/File:A_single_mother_reading_a_book_to_her_two_children_(P055043-925678).jpg" rel="noopener" target="_blank">CC BY 4.0</a> (Wikimedia Commons)</li><li><b>el cumpleaños</b> — Francesca Cesa Bianchi, Milano, <a href="https://commons.wikimedia.org/wiki/File:Italy_-_birthday_cake_with_candles_5.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el dedo del pie</b> — Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Sole_of_foot_of_a_two_week_old_Asian_infant_on_a_white_bed_sheet,_focus_stacking.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el delantero</b> — Rick Dikeman, <a href="https://commons.wikimedia.org/wiki/File:Football_in_Bloomington,_Indiana,_1995.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el dependiente · la dependienta</b> — U.S. Navy photo by Journalist 2nd Class Jim Williams., <a href="https://commons.wikimedia.org/wiki/File:US_Navy_030620-N-7391W-007_Cashier_Sue_Amine_assists_a_customer_at_the_Pearl_Harbor_Commissary,_run_by_Defense_Commissary_Agency%27s_(DeCA),_in_the_new_Pearl_Harbor_mall_complex,_which_opened_earlier_this_year.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el despertador</b> — Lankyrider, <a href="https://commons.wikimedia.org/wiki/File:Mechanical_Alarm_Clock.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el disco</b> — Evan-Amos, <a href="https://commons.wikimedia.org/wiki/File:12in-Vinyl-LP-Record-Angle.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el dolor de cabeza</b> — Phee, <a href="https://commons.wikimedia.org/wiki/File:Headache-1557872_960_720.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el dormitorio</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Cozy_bedroom_with_a_large_bed_and_simple_decor_in_a_modern_home.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el dólar</b> — Unknown, <a href="https://commons.wikimedia.org/wiki/File:United_States_one_dollar_bill,_obverse.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el edredón</b> — Wikicanadashawn, <a href="https://commons.wikimedia.org/wiki/File:White-duvet.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el empresario · la empresaria</b> — olia danilevich, <a href="https://www.pexels.com/photo/woman-in-black-blazer-using-laptop-8145244/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el equipo</b> — Rovena Rosa/Agência Brasil, <a href="https://commons.wikimedia.org/wiki/File:German_football_team_2016_Olympics_women.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>el espray (para la nariz)</b> — Maxim Masiutin, <a href="https://commons.wikimedia.org/wiki/File:Penthenol_nasal_spray.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el esquí</b> — Weldon Kennedy from London, UK, <a href="https://commons.wikimedia.org/wiki/File:Skiing_32_(3324883708).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el examen</b> — Narek75, <a href="https://commons.wikimedia.org/wiki/File:ATC_Admission_Exam_(2).JPG" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el felpudo</b> — Unknown, <a href="https://commons.wikimedia.org/wiki/File:Coir_doormats_coconut_products_Philippines1.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el garaje</b> — Velvet, <a href="https://commons.wikimedia.org/wiki/File:Tourcoing_garage_rue_du_congo.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el gorrión</b> — Rhododendrites, <a href="https://commons.wikimedia.org/wiki/File:House_sparrow_male_in_Prospect_Park_(53532).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el guardia</b> — Chidgk1, <a href="https://commons.wikimedia.org/wiki/File:UN_security_COP26.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el guiso</b> — Kurt Nordstrom from Ponder, TX, USA, <a href="https://commons.wikimedia.org/wiki/File:Beef_Stew!.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el gusto (el sentido)</b> — Katya Wolf, <a href="https://www.pexels.com/photo/a-woman-licking-an-ice-cream-8734106/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el hielo</b> — Darren Hester, <a href="https://commons.wikimedia.org/wiki/File:Ice_cubes_openphoto.jpg" rel="noopener" target="_blank">CC BY-SA 2.5</a> (Wikimedia Commons)</li><li><b>el hotel</b> — Nicholas Hartmann, <a href="https://commons.wikimedia.org/wiki/File:Douglas_Gadsden_Hotel_lobby_2.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el hueso</b> — Laboratoires Servier, <a href="https://commons.wikimedia.org/wiki/File:Thigh_bone_-_Femur_1_--_Smart-Servier.png" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el hígado</b> — Courtesy of NIAID Ryan Kissinger, <a href="https://commons.wikimedia.org/wiki/File:Human_Liver_(NIH_BioArt_230).png" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el informático · la informática</b> — panumas nikhomkhai, <a href="https://www.pexels.com/photo/it-technician-working-in-data-center-server-room-37605911/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el insomnio</b> — cottonbro studio, <a href="https://www.pexels.com/photo/man-lying-on-bed-in-morning-6943991/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el invitado / la invitada</b> — RDNE Stock project, <a href="https://www.pexels.com/photo/a-woman-standing-on-a-doorway-in-front-of-people-bringing-flowers-5737831/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el jardín</b> — Acabashi, <a href="https://commons.wikimedia.org/wiki/File:Garden_lawn_Heyrons_High_Easter_Essex_03.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el jugador</b> — Footballtalent10, <a href="https://commons.wikimedia.org/wiki/File:Professional_Football_Player_Sofiane_El_Ftouhi.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el lago</b> — Myrabella, <a href="https://commons.wikimedia.org/wiki/File:Gentau_Pic_du_Midi_Ossau.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el leopardo</b> — tropicaLiving, <a href="https://commons.wikimedia.org/wiki/File:Panthera_pardus_close_up.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el libro de texto</b> — Alexander Grey, <a href="https://commons.wikimedia.org/wiki/File:Stack_of_multicolored_books_on_a_table.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el lunar</b> — Делфина, <a href="https://commons.wikimedia.org/wiki/File:Skin_black_mole_on_the_face.JPG" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el maestro</b> — Anonymous Unknown author, <a href="https://commons.wikimedia.org/wiki/File:Teacher_at_blackboard_(1924).jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el maquillaje</b> — Evi Michailidou, <a href="https://commons.wikimedia.org/wiki/File:Lipsticks_-_%CE%9A%CF%81%CE%B1%CE%B3%CE%B9%CF%8C%CE%BD.JPG" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el mar</b> — kallerna, <a href="https://commons.wikimedia.org/wiki/File:Atlantic_near_Faroe_Islands.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el medicamento · la medicina</b> — Ron Lach, <a href="https://www.pexels.com/photo/pills-on-the-table-9902277/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el mercado</b> — Wilfredor, <a href="https://commons.wikimedia.org/wiki/File:Municipal_Market_of_S%C3%A3o_Paulo_city.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el museo</b> — Diliff, <a href="https://commons.wikimedia.org/wiki/File:Oxford_University_Museum_of_Natural_History,_Oxford,_UK_-_Diliff.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el nido</b> — Petro Stelte, <a href="https://commons.wikimedia.org/wiki/File:Bird-nest-with-eggs-Sitia-Crete.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el odontólogo / el dentista</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Dentist_adjusting_braces_to_patient.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el olfato</b> — Chalta Phirta, <a href="https://www.pexels.com/photo/woman-smelling-flower-15983204/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el ombligo</b> — Anna Tarazevich, <a href="https://www.pexels.com/photo/close-up-shot-of-a-belly-button-5846883/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el oro</b> — Szaaman, <a href="https://commons.wikimedia.org/wiki/File:Gold_Ingots_on_white_background.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el oso de peluche</b> — Jacek Halicki, <a href="https://commons.wikimedia.org/wiki/File:2023_Pluszowy_mi%C5%9B.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el oído (el sentido)</b> — kaboompics, <a href="https://www.pexels.com/photo/close-up-photo-of-a-person-s-ear-8092973/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el paciente</b> — Andrea Piacquadio, <a href="https://www.pexels.com/photo/photo-of-woman-lying-in-hospital-bed-3769151/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el parchís</b> — Wikimedia Commons user (see file page), <a href="https://commons.wikimedia.org/wiki/File:Parqu%C3%A9s.JPG" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el pasaporte</b> — Horizon206, <a href="https://commons.wikimedia.org/wiki/File:Four_Different_Passports.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el pasillo (de la fruta)</b> — Wolfmann, <a href="https://commons.wikimedia.org/wiki/File:Supermarket_interior_Coop_Extra_GR%C3%98NT_FRUKT_vegetables_fruit_Tj%C3%B8me,_Norway_2017-11-02.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el peluche</b> — OdesaCamp, <a href="https://commons.wikimedia.org/wiki/File:Unicorn-themed_backpack_and_animal_toys.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el periódico</b> — Pixabay, <a href="https://www.pexels.com/photo/folded-newspapers-158651/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el pie roto</b> — Towfiqu barbhuiya, <a href="https://www.pexels.com/photo/close-up-of-hand-on-brace-14569654/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el pincel</b> — AltraA, <a href="https://commons.wikimedia.org/wiki/File:Transparent_Paintbrush.png" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el portero</b> — Pfc. Sarah Anderson, <a href="https://commons.wikimedia.org/wiki/File:USMC-100626-M-3909A-432.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el portero (de un edificio)</b> — Anatolii Grytsenko, <a href="https://www.pexels.com/photo/festive-hotel-entrance-with-elegant-doormen-in-london-35419519/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el postre</b> — Rebeccananonof, <a href="https://commons.wikimedia.org/wiki/File:Dessert_fruit_and_cake.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el probador</b> — MART PRODUCTION, <a href="https://www.pexels.com/photo/photo-of-mirror-in-the-fitting-room-7679757/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el pueblo</b> — ZC.Marbella, <a href="https://commons.wikimedia.org/wiki/File:Casares,_pueblo_blanco_de_la_provincia_de_M%C3%A1laga.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el póster</b> — cottonbro studio, <a href="https://www.pexels.com/photo/photo-of-a-chair-stuck-to-a-wall-6579998/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el recibo · el tique</b> — Donald Trung Quoc Don, <a href="https://commons.wikimedia.org/wiki/File:Sahan_Supermarket_receipt,_Hillegersberg,_Rotterdam_(2021)_02.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el regalo</b> — Vijay Verma, <a href="https://commons.wikimedia.org/wiki/File:Gift-dynamic-premium.png" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>el restaurante</b> — Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Restaurant_room_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el riñón (los riñones)</b> — Courtesy of NIAID Ryan Kissinger, <a href="https://commons.wikimedia.org/wiki/File:Human_Kidney_(NIH_BioArt_229).png" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el salón</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>el sistema solar</b> — CactiStaccingCrane, <a href="https://commons.wikimedia.org/wiki/File:Solar_System_true_color.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el suelo</b> — Ciara Ní Riain, <a href="https://commons.wikimedia.org/wiki/File:Drinking_fountain_and_floor_Aarhus_City_Hall.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el suero</b> — cottonbro studio, <a href="https://www.pexels.com/photo/close-up-photo-of-an-iv-fluid-hanging-on-pole-6191530/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el suero fisiológico</b> — BrokenSphere, <a href="https://commons.wikimedia.org/wiki/File:Baxter_sodium_chloride_irrigation.JPG" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el suero oral</b> — Cjp24, <a href="https://commons.wikimedia.org/wiki/File:Oral_rehydration_salts_(ORS)_-_Packet.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el supermercado (el súper)</b> — Rob, <a href="https://commons.wikimedia.org/wiki/File:Scheck_In_-_(1).jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el sándwich</b> — Evan-Amos, <a href="https://commons.wikimedia.org/wiki/File:Peanut-Butter-Jelly-Sandwich.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el tablón de anuncios</b> — Geographer, <a href="https://commons.wikimedia.org/wiki/File:Great_Finborough_Village_Notice_Board_-_geograph.org.uk_-_4985509.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>el tacto</b> — Alice Castro, <a href="https://www.pexels.com/photo/close-up-photo-of-person-touching-leaves-1781935/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el talón</b> — Stilfehler, <a href="https://commons.wikimedia.org/wiki/File:Girls_heel.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el teatro</b> — Diliff, <a href="https://commons.wikimedia.org/wiki/File:Sheldonian_Theatre_Interior,_Oxford,_UK_-_Diliff.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>el techo</b> — ZemplinTemplar, <a href="https://commons.wikimedia.org/wiki/File:Vihorlat_Museum_in_Humenn%C3%A9_-_History_and_art_history_permanent_exhibition_-_Ornamental_room_(main_section)_-_Painted_ceiling,_18th-century_ceiling_murals_with_illusory_architectural_elements_and_chandelier_(September_2026).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el teclado</b> — Pixloom, <a href="https://commons.wikimedia.org/wiki/File:Wireless_Computer_Keyboard.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el tocador</b> — Unknown, <a href="https://commons.wikimedia.org/wiki/File:Makeup_table1886.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el tráfico</b> — Nikolai Bulykin, <a href="https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82,_%D0%A1%D0%B5%D0%B1%D0%B7%D0%B0%D1%80.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el té</b> — AntanO, <a href="https://commons.wikimedia.org/wiki/File:Cup_of_black_tea.JPG" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>el vecino / la vecina</b> — Maria Paula Medina, <a href="https://www.pexels.com/photo/man-in-blue-polo-shirt-standing-beside-a-man-sitting-by-the-window-13804621/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>el yoyó</b> — Evan-Amos, <a href="https://commons.wikimedia.org/wiki/File:Yo-Yo-Plastic-Toy-Green.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>el zoo</b> — servantofchaos, <a href="https://commons.wikimedia.org/wiki/File:Giraffa_camelopardalis_-Taronga_Western_Plains_Zoo,_near_Dubbo,_New_South_Wales,_Australia-8a_(2).jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>el/la atleta</b> — Sport the library, <a href="https://commons.wikimedia.org/wiki/File:211000_-_Athletics_track_100m_semi_Don_Elgin_action_-_3b_-_2000_Sydney_race_photo.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>embarazada</b> — Petr Kratochvil, <a href="https://commons.wikimedia.org/wiki/File:Pregnant_woman_holds_white_babygrow_sleeper.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>entregar</b> — RDNE Stock project, <a href="https://www.pexels.com/photo/teacher-giving-the-test-result-to-his-student-7092358/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>entrenar</b> — RDNE Stock project, <a href="https://www.pexels.com/photo/man-kicking-the-soccer-ball-7187827/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>escribir</b> — PxHere, <a href="https://commons.wikimedia.org/wiki/File:Notebook-writing-man-book-person-blur-1176206.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>estresado/a</b> — Yan Krukau, <a href="https://www.pexels.com/photo/man-in-gray-suit-sitting-in-front-of-gray-laptop-7793143/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>estudiar</b> — Tinsae Belay, <a href="https://commons.wikimedia.org/wiki/File:African_student_studying_at_dormitory_from_tablet_computer,.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>está despejado</b> — Gipabi85, <a href="https://commons.wikimedia.org/wiki/File:Lush_Green_Field_Under_Clear_Blue_Sky.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>fuerte ↔ débil (left)</b> — Binyamin Mellish, <a href="https://commons.wikimedia.org/wiki/File:Man_lifting_a_heavy_barbell.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>fuerte ↔ débil (right)</b> — Ketut Subiyanto, <a href="https://www.pexels.com/photo/a-man-wiping-his-sweat-while-sitting-on-the-ground-4803729/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>ganar</b> — Unknown author Unknown author, <a href="https://commons.wikimedia.org/wiki/File:Diego_Maradona_holding_the_FIFA_World_Cup_trophy_after_beating_West_Germany_in_the_final.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>gordo/a ↔ delgado/a (flaco/a) (left)</b> — Asklēpiós, <a href="https://commons.wikimedia.org/wiki/File:Feline_obesity_quantified.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>gordo/a ↔ delgado/a (flaco/a) (right)</b> — Wilfredor, <a href="https://commons.wikimedia.org/wiki/File:Solid_black_cat_beside_a_red_clay-block_wall_on_Margarita_Island,_Venezuela.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>gritar</b> — Izquierda Unida, <a href="https://commons.wikimedia.org/wiki/File:Huelga_14N_en_Valladolid_(16).jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>hablar</b> — Alexis Brown alexisrbrown, <a href="https://commons.wikimedia.org/wiki/File:Young_people_in_conversation_(Unsplash).jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>hace viento</b> — Turuncu Sakal, <a href="https://www.pexels.com/photo/wind-blowing-away-the-umbrella-held-by-a-man-on-the-seashore-19197381/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>hacer la cama</b> — Polina Tankilevitch, <a href="https://www.pexels.com/photo/a-woman-fixing-the-bed-4440575/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>hacer un castillo de arena</b> — Kindel Media, <a href="https://www.pexels.com/photo/a-young-girl-playing-sand-toys-on-the-beach-7863080/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>hacer yoga</b> — user_id:30363, <a href="https://commons.wikimedia.org/wiki/File:Yoga_pose_image.png" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>ir andando</b> — Keymeulen, <a href="https://commons.wikimedia.org/wiki/File:Young_people_walking_in_the_street,_Hungary_2011.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>ir de rebajas</b> — EmojiOne contributors, <a href="https://commons.wikimedia.org/wiki/File:Emojione1_1F6CD.svg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>jugar a los videojuegos</b> — GuiltyGearFan37, <a href="https://commons.wikimedia.org/wiki/File:Man_playing_a_fighting_game_2023-09-08.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>junto/a ↔ separado/a (left)</b> — Alice Donovan Rouse ( @alicekat ), <a href="https://commons.wikimedia.org/wiki/File:Adult_couple_holding_hands.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>junto/a ↔ separado/a (right)</b> — Fernando Coelho from Utrecht, The Nederlands, <a href="https://commons.wikimedia.org/wiki/File:Lust_(7475293196).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la alergia</b> — cenczi, <a href="https://pixabay.com/photos/allergy-medical-allergic-allergen-1738191/" rel="noopener" target="_blank">Pixabay Content License</a> (Pixabay)</li><li><b>la aspirina</b> — Ragesoss, <a href="https://commons.wikimedia.org/wiki/File:Regular_strength_enteric_coated_aspirin_tablets.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la atracción</b> — Jan Kranendonk, <a href="https://commons.wikimedia.org/wiki/File:Tourists_view_a_garden_in_the_Alhambra_of_Granada,_Spain.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la avenida</b> — Harshil Shah, <a href="https://commons.wikimedia.org/wiki/File:Paseo_de_la_Castellana_(Madrid)_47.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>la banda</b> — Minette Layne from Seattle, Washington, <a href="https://commons.wikimedia.org/wiki/File:Michael_Paynter_mandolin_Packway_Handle_Band_Wintergrass_music_festival_Tacoma_WA_February_2008.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>la bebida</b> — Renee Comet (photographer), <a href="https://commons.wikimedia.org/wiki/File:NCI_iced_tea.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>la biblioteca</b> — Ralf Roletschek, <a href="https://commons.wikimedia.org/wiki/File:13-11-02-olb-by-RalfR-03.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>la boda</b> — Sir Amugi, <a href="https://commons.wikimedia.org/wiki/File:A_wedding_bride_and_groom_02.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la bombilla</b> — KMJ, <a href="https://commons.wikimedia.org/wiki/File:Gluehlampe_01_KMJ.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la caja (en una tienda)</b> — Nielsoncaetanosalmeron, <a href="https://commons.wikimedia.org/wiki/File:Publix_checkout_aisle.jpg" rel="noopener" target="_blank">CC BY 4.0</a> (Wikimedia Commons)</li><li><b>la calle</b> — Dietmar Rabich, <a href="https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Wale_Street_--_2024_--_3544.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la calzada</b> — Jaggery, <a href="https://commons.wikimedia.org/wiki/File:High_Street_cars_in_Narberth_-_geograph.org.uk_-_4593452.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>la cama individual</b> — Profpcde, <a href="https://commons.wikimedia.org/wiki/File:Twin_room_in_a_German_youth_hostel_with_single_beds_and_wardrobe_B.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la cartera</b> — TheArmadillo (English Wikipedia), <a href="https://commons.wikimedia.org/wiki/File:WalletMpegMan.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la cesta</b> — George Chernilevsky, <a href="https://commons.wikimedia.org/wiki/File:Edible_fungi_in_basket_2012_G1.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>la cirugía</b> — Weverton Oliveira, <a href="https://www.pexels.com/photo/surgeons-during-operation-20217787/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la ciudad</b> — Thomas Wolf , www.foto-tw.de, <a href="https://commons.wikimedia.org/wiki/File:Frankfurter_Altstadt_mit_Skyline_2012-04.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la cola</b> — N509FZ, <a href="https://commons.wikimedia.org/wiki/File:People_queuing_to_buy_Yuanxiao_at_Jinfang_Snacks,_Ciqikou_(20210226171124).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la cometa</b> — Jules Verne Times Two, <a href="https://commons.wikimedia.org/wiki/File:Jules_and_Gabriel_flying_a_kite_at_Alameda_Afonso_Henriques,_Lisbon,_Portugal_(PPL1-Corrected)_julesvernex2-2.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la consulta (del médico)</b> — Vitaly Gariev, <a href="https://www.pexels.com/photo/senior-doctor-consulting-patient-in-office-39192333/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la costa</b> — incidencematrix, <a href="https://commons.wikimedia.org/wiki/File:Shoreline_(23776849142).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la crema (para quemaduras · para picaduras)</b> — Anete Lusina, <a href="https://www.pexels.com/photo/blue-tube-of-lotion-with-plastic-lid-5240619/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la crema de afeitar / la espuma de afeitar</b> — Markofit Production, <a href="https://www.pexels.com/photo/reflection-in-mirror-of-man-shaving-19535224/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la discoteca</b> — Alex Sims, <a href="https://commons.wikimedia.org/wiki/File:88mph_high_res_illuminated_dance_floor_20260411.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la ducha</b> — Nicole-Koehler, <a href="https://commons.wikimedia.org/wiki/File:Shower_head.JPG" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la educación física</b> — Xhemi Photo, <a href="https://www.pexels.com/photo/students-practicing-with-volleyball-balls-15149190/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la escarcha</b> — Dietmar Rabich, <a href="https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Hausd%C3%BClmen,_Eiskristalle_auf_Bl%C3%A4ttern_--_2022_--_9657.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la escayola · el yeso</b> — soccerkrys, <a href="https://commons.wikimedia.org/wiki/File:Orthopedic_cast_In_green.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la escuela</b> — Lilalocksley, <a href="https://commons.wikimedia.org/wiki/File:Children_walking_in_front_of_the_Upper_Learning_Building_on_the_Riverdale_Country_School_River_Campus_in_September_2016_-_RS10318_5Q4A5649.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la escuela de idiomas</b> — Yan Krukau, <a href="https://www.pexels.com/photo/lecture-at-the-university-8197534/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la escultura</b> — Livioandronico2013, <a href="https://commons.wikimedia.org/wiki/File:Discobolus_in_National_Roman_Museum_Palazzo_Massimo_alle_Terme.JPG" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la esquina</b> — Anonymous, <a href="https://commons.wikimedia.org/wiki/File:%E2%80%9CDogs_rule_on_a_street_corner%E2%80%9D,_Boundary_Street,_West_End,_Brisbane,_2021.jpg" rel="noopener" target="_blank">CC BY 4.0</a> (Wikimedia Commons)</li><li><b>la estatua</b> — Brocken Inaglory, <a href="https://commons.wikimedia.org/wiki/File:Solar_corona_above_statue_of_El_Cid_SF_CA.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la fiesta</b> — Tammy Anthony Baker, <a href="https://commons.wikimedia.org/wiki/File:Party_in_Hammond_Louisiana_-_30_is_the_new_20_-_Tricia_Mylet_Anthony.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la frontera</b> — Omar Ramadan, <a href="https://www.pexels.com/photo/white-and-red-painted-iron-barrier-5853118/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la gacela</b> — Dr Peter James Chisholm, <a href="https://commons.wikimedia.org/wiki/File:Gazelle_(Nanger_granti),_Tsavo_East_National_Park,_Ken%C3%BDa.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la garganta</b> — Picas Joe, <a href="https://www.pexels.com/photo/close-up-of-woman-touching-her-tonsils-11352535/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la gasa (estéril)</b> — Tiia Monto, <a href="https://commons.wikimedia.org/wiki/File:Gauze_compress.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la grasa</b> — Elvira Kushcheva, <a href="https://www.pexels.com/photo/high-angle-view-of-two-hamburgers-with-french-fries-on-a-tray-23091813/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la herboristería</b> — Christina &amp; Peter, <a href="https://www.pexels.com/photo/high-angle-view-of-dried-herbs-in-a-wooden-mortar-40557111/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la herida</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Wound_care_procedure_in_a_medical_setting_by_a_caregiver_using_a_bandage_on_a_patients_arm.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la ilusión</b> — Matheus Bertelli, <a href="https://www.pexels.com/photo/photograph-of-an-excited-child-13871109/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la impresora</b> — André Karwath aka Aka, <a href="https://commons.wikimedia.org/wiki/File:Canon_S520_ink_jet_printer.jpg" rel="noopener" target="_blank">CC BY-SA 2.5</a> (Wikimedia Commons)</li><li><b>la lagartija</b> — Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Hemidactylus_platyurus_(Flat-tailed_House_Gecko)_on_white_background,_focus_stacking.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la libreta</b> — Kelly Jean kellyjean, <a href="https://commons.wikimedia.org/wiki/File:Leather_notebook_(Unsplash).jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la llovizna</b> — Pink Sherbet Photography from USA, <a href="https://commons.wikimedia.org/wiki/File:Moody_Raindrops_In_Dark_Blue_Puddle_(2387754376).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la lluvia</b> — Pexels contributor, <a href="https://www.pexels.com/photo/pedestrians-with-umbrellas-walking-in-the-rain-at-night-on-an-urban-street-12348815/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la luna creciente</b> — Wxao Zexw, <a href="https://commons.wikimedia.org/wiki/File:Waxing_Crescent_Moon_13_February_2026.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la luna llena</b> — Gregory H. Revera, <a href="https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la luna menguante</b> — Art Lupinacci, <a href="https://commons.wikimedia.org/wiki/File:Waning_Crescent_Moon(7Sep15).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la luna nueva</b> — NASA Goddard Space Flight Center, <a href="https://commons.wikimedia.org/wiki/File:New_Moon.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la línea de metro</b> — Javitomad, <a href="https://commons.wikimedia.org/wiki/File:Madrid_Metro_Map.svg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la madera</b> — W.carter, <a href="https://commons.wikimedia.org/wiki/File:Weatherworn_planks_on_top_of_wooden_table.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la margarita</b> — Grand-Duc, <a href="https://commons.wikimedia.org/wiki/File:Bellis_perennis_single_Macro.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la mariquita</b> — Trachemys, <a href="https://commons.wikimedia.org/wiki/File:Seven-spotted_ladybug_(Coccinella_septempunctata).jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la mascarilla</b> — AlexChirkin, <a href="https://commons.wikimedia.org/wiki/File:A_surgical_mask_(2017).jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la mercería</b> — Duffy, Lionel Vernon, <a href="https://commons.wikimedia.org/wiki/File:Box,_sewing_(and_contents)_(AM_2017.43.10).jpg" rel="noopener" target="_blank">CC BY 4.0</a> (Wikimedia Commons)</li><li><b>la migraña · la jaqueca</b> — kaboompics, <a href="https://www.pexels.com/photo/in-pain-woman-touching-her-head-5207366/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la muela</b> — Laboratoires Servier, <a href="https://commons.wikimedia.org/wiki/File:Digestive_system_-_Tooth_--_Smart-Servier.png" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la Navidad</b> — Lotus Head from Johannesburg, Gauteng, South Africa, <a href="https://commons.wikimedia.org/wiki/File:Christmas_tree_sxc_hu.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la nota</b> — Andy Barbour, <a href="https://www.pexels.com/photo/person-checking-test-papers-6684372/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la nuez</b> — Ivar Leidus, <a href="https://commons.wikimedia.org/wiki/File:Walnuts_-_whole_and_open_with_halved_kernel.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la oficina</b> — Senado Federal, <a href="https://commons.wikimedia.org/wiki/File:Posse_Senadores_2019_(33076008488).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la oscuridad</b> — Simeon Stoilov, <a href="https://www.pexels.com/photo/desk-lamp-illuminating-dark-bedroom-19191287/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la paella</b> — Wilfredor, <a href="https://commons.wikimedia.org/wiki/File:Paella_de_fruit_de_mer.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la pantalla</b> — Zzubnik; derivative work: AGreuet, <a href="https://commons.wikimedia.org/wiki/File:Computer_monitor_remix_transparent.png" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>la parafarmacia</b> — Joaquin Carfagna, <a href="https://www.pexels.com/photo/neon-in-pharmacy-by-the-street-17976150/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la pared</b> — Shakko, <a href="https://commons.wikimedia.org/wiki/File:Painted_white_brick_wall_(Moscow)_01.JPG" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la pastelería</b> — Sam Wan Chan Gsokoo, <a href="https://commons.wikimedia.org/wiki/File:HK_Yuen_Long_%E8%81%96%E5%AE%89%E5%A8%9C_Saint_Honore_Cake_Shop_food_display_July_2017_IX1_cakes.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la pastilla</b> — Waffleiron692, <a href="https://commons.wikimedia.org/wiki/File:Front_of_zoloft_pill_01.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la pierna rota</b> — Vika Glitter, <a href="https://www.pexels.com/photo/young-woman-in-pain-in-leg-in-cast-4497804/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la piscina</b> — Bernard Gagnon, <a href="https://commons.wikimedia.org/wiki/File:Swimming_pool_at_Hotel_Terra_Barichara.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la plaza</b> — Carlos Delgado, <a href="https://commons.wikimedia.org/wiki/File:Plaza_Mayor_de_Madrid_-_01.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la pluma</b> — A. Scott Fulkerson, <a href="https://commons.wikimedia.org/wiki/File:Basic_Fountain_Pen.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la primavera</b> — Meganbeckett27, <a href="https://commons.wikimedia.org/wiki/File:Tulips_and_daffodils.JPG" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la radio</b> — 池田正樹 - Masaki Ikeda ( talk ), <a href="https://commons.wikimedia.org/wiki/File:Toshiba_Vacuum_tube_Radio.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>la radiografía</b> — Mikael Häggström, M.D. Author info - Reusing images- Conflicts of interest: None Mikael Häggström, M.D., <a href="https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la recepción</b> — Cedric Fauntleroy, <a href="https://www.pexels.com/photo/a-receptionist-smiling-at-a-person-4269206/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la receta</b> — kaboompics, <a href="https://www.pexels.com/photo/woman-holding-a-pen-7195122/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la revista</b> — Eugene Ormandy, <a href="https://commons.wikimedia.org/wiki/File:Magazines_at_Oya_Soichi_Library.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la sala de actos</b> — Nataev, <a href="https://commons.wikimedia.org/wiki/File:Assembly_hall,_Andarak_Secondary_School.JPG" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la sangre</b> — Artem Podrez, <a href="https://www.pexels.com/photo/a-person-s-finger-with-blood-6823512/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la sección de congelados</b> — Leslie Seaton from Seattle, WA, USA, <a href="https://commons.wikimedia.org/wiki/File:Freezer_(5194456668).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la serpiente</b> — Rushenb, <a href="https://commons.wikimedia.org/wiki/File:Boiga_jaspidea,_Jasper_cat_snake.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la sierra</b> — Jebulon, <a href="https://commons.wikimedia.org/wiki/File:Environs_pic_Veleta_Sierra_Nevada.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la silla de ruedas</b> — Hemz, <a href="https://www.pexels.com/photo/wheelchair-by-wall-12584810/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la sábana</b> — Liz Lawley, <a href="https://commons.wikimedia.org/wiki/File:Bed_in_Seattle_hotel.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>la tarjeta</b> — kaboompics, <a href="https://www.pexels.com/photo/paperwork-on-grey-studio-background-5478209/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la tarjeta de regalo</b> — Jess Bailey Designs, <a href="https://www.pexels.com/photo/festive-gift-wrapping-with-golden-ribbons-34972183/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la tensión alta ↔ la tensión baja</b> — Gustavo Fring, <a href="https://www.pexels.com/photo/close-up-of-man-measuring-blood-pressure-of-a-woman-using-a-blood-pressure-monitor-at-home-7446776/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la tienda de mascotas</b> — Nazniblessings, <a href="https://commons.wikimedia.org/wiki/File:Best_Aquarium_Online_Store_in_India_Blessings_Aquarium_pune.png" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>la tormenta</b> — Adam Block/NOIRLab/NSF/AURA/, <a href="https://commons.wikimedia.org/wiki/File:Lightning_at_Kitt_Peak_(noao-02656).jpg" rel="noopener" target="_blank">CC BY 4.0</a> (Wikimedia Commons)</li><li><b>la tortilla de patata</b> — Joy, <a href="https://commons.wikimedia.org/wiki/File:Tortilla_Espa%C3%B1ola_(Spanish_Potato_Omelet).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>la universidad</b> — King of Hearts, <a href="https://commons.wikimedia.org/wiki/File:Stanford_University_Main_Quad_May_2011_005.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la urgencia · la emergencia</b> — Pavel Danilyuk, <a href="https://www.pexels.com/photo/emt-pushing-a-stretcher-6754174/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>la urna</b> — Pierre-alain dorange, <a href="https://commons.wikimedia.org/wiki/File:Urne.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la valla</b> — Acabashi, <a href="https://commons.wikimedia.org/wiki/File:Garden_fence_and_gate_at_Nuthurst,_West_Sussex,_England.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la veleta</b> — jacilluch, <a href="https://commons.wikimedia.org/wiki/File:Veleta_-_Gallo_(7023769113).jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>la ventana</b> — Rhododendrites, <a href="https://commons.wikimedia.org/wiki/File:Window_in_a_cafe_in_San_Gimignano_(02182)2.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>la verdura</b> — Harald Bischoff, <a href="https://commons.wikimedia.org/wiki/File:Gemuese_1197.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>la zapatería</b> — Rakoon, <a href="https://commons.wikimedia.org/wiki/File:20190914_132403_Shoe_store_in_Piotrkowska_street,_Lodz.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>las afueras</b> — Adam Cli, <a href="https://commons.wikimedia.org/wiki/File:Loiola_(Gernika)_2.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>las anginas</b> — cottonbro studio, <a href="https://www.pexels.com/photo/close-up-of-doctor-hands-in-gloves-and-patient-with-open-mouth-7579821/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>las bebidas con gas</b> — pic_p_ter, <a href="https://commons.wikimedia.org/wiki/File:Glass_cola.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>las canicas</b> — Conrad 7, <a href="https://commons.wikimedia.org/wiki/File:Several_marbles.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>las escaleras</b> — Petar Milošević, <a href="https://commons.wikimedia.org/wiki/File:Wooden_spiral_stairs_(Neboti%C4%8Dnik,_Ljubljana).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>las gotas</b> — Ksenia Chernaya, <a href="https://www.pexels.com/photo/essential-oil-bottle-on-white-background-8054398/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>las muletas</b> — Anna Shvets, <a href="https://www.pexels.com/photo/crutches-against-light-white-wall-3846157/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>las natillas</b> — Ixfd64, <a href="https://commons.wikimedia.org/wiki/File:Bowl_of_natillas_at_Madrid.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>las sardinas</b> — Friedrich Haag, <a href="https://commons.wikimedia.org/wiki/File:2014_03_19_397_Eingelegte_Fische.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>las venas · la vena</b> — Colin Davis from Chicago, United States., <a href="https://commons.wikimedia.org/wiki/File:Arm_veins_-_20090522.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>lavarse el pelo</b> — Kaboompics, <a href="https://www.pexels.com/photo/woman-washing-her-hair-5241036/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>lento/a ↔ rápido/a (left)</b> — Joshua Tree National Park, <a href="https://commons.wikimedia.org/wiki/File:Desert_tortoise_walking_in_the_Pinto_Basin_(29803471006).jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>lento/a ↔ rápido/a (right)</b> — Mark Dumont, <a href="https://commons.wikimedia.org/wiki/File:Cheetah_Run.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>llamar</b> — John Ficara, <a href="https://commons.wikimedia.org/wiki/File:FEMA_-_33005_-_SBA_representative_on_the_phone_making_calls_in_Ohio.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>llegar</b> — Marek Ślusarczyk ( Tupungato ) Photo portfolio, <a href="https://commons.wikimedia.org/wiki/File:Passengers_with_suitcases_boarding_Cercan%C3%ADas_M%C3%A1laga_train_at_M%C3%A1laga_Airport_train_station,_Spain.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>llegar al colegio</b> — Norma Mortenson, <a href="https://www.pexels.com/photo/people-walking-towards-the-concrete-building-8457622/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>llorar</b> — Crimfants, <a href="https://commons.wikimedia.org/wiki/File:Crying-girl.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>llover (llueve)</b> — Alsafrata, <a href="https://commons.wikimedia.org/wiki/File:Rain_Umbrella_01.JPG" rel="noopener" target="_blank">CC BY 2.5</a> (Wikimedia Commons)</li><li><b>los auriculares</b> — david falkner from Birmingham, England, <a href="https://commons.wikimedia.org/wiki/File:AudioQuest_NightHawk_Carbon_headphones_(33582571334).jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>los caramelos</b> — Jakez, <a href="https://commons.wikimedia.org/wiki/File:Colorful_candy.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>los deberes</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Child_engaged_in_homework_with_glass_of_water_on_table.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>los días soleados</b> — Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Shinjuku_Gyoen_National_Garden_and_NTT_DoCoMo_Yoyogi_Building,_Tokyo,_Japan.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>los escalofríos</b> — Pavel Danilyuk, <a href="https://www.pexels.com/photo/photo-of-a-cold-woman-6753163/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>los fideos instantáneos</b> — Quercus acuta, <a href="https://commons.wikimedia.org/wiki/File:Nissin_Cup_Noodle_(Tom_yam_kung)_-_01.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>los labios pintados</b> — Trina, <a href="https://commons.wikimedia.org/wiki/File:My_Red_Lips_(94322501).jpeg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>los ositos de peluche</b> — Aliceinthealice, <a href="https://commons.wikimedia.org/wiki/File:Two_life-size_teddy_bears_getting_married_outside_a_toy_store_in_Katowice.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>los picores</b> — Towfiqu barbhuiya, <a href="https://www.pexels.com/photo/man-scratching-a-hand-14387797/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>los productos de limpieza</b> — Unilever, <a href="https://commons.wikimedia.org/wiki/File:Bottles_glor.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>los quehaceres (de la casa)</b> — Gustavo Fring, <a href="https://www.pexels.com/photo/tall-man-vacuuming-a-carpet-3867613/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>madrugar</b> — Miriam Alonso, <a href="https://www.pexels.com/photo/a-woman-in-white-sleepwear-stretching-her-arms-while-sitting-on-the-bed-7623731/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>maduro/a ↔ verde (left)</b> — robin_24, <a href="https://commons.wikimedia.org/wiki/File:Banana_isolated_on_white.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>maduro/a ↔ verde (right)</b> — OXpatR, <a href="https://commons.wikimedia.org/wiki/File:Diagonally_cut_unripe_banana.jpg" rel="noopener" target="_blank">CC BY 4.0</a> (Wikimedia Commons)</li><li><b>mal aparcado/a</b> — Neozoon, <a href="https://commons.wikimedia.org/wiki/File:Bad_car_parking.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>mirar</b> — DimiTalen, <a href="https://commons.wikimedia.org/wiki/File:Tourist_looking_at_the_Maison_Bremond_1830_shop_window,_Saint-Paul-de-Vence,_2021.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>obedecer (obedezco)</b> — Camilo Ospina, <a href="https://www.pexels.com/photo/an-older-man-petting-a-dog-on-a-grassy-area-27972311/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>participar (en)</b> — Viktoria.sm2012, <a href="https://commons.wikimedia.org/wiki/File:Uchit_0.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>pasar tiempo con la familia</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Happy_family_enjoys_time_together_in_a_field.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>pasear / caminar</b> — Pexels contributor, <a href="https://www.pexels.com/photo/couple-walking-in-lush-green-park-pathway-34537941/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>pesado/a ↔ ligero/a (left)</b> — Singlespeedfahrer, <a href="https://commons.wikimedia.org/wiki/File:Kurzhanteln_2_x_15_kg_2v2.jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>pesado/a ↔ ligero/a (right)</b> — Joao Estevao Andrade de Freitas, <a href="https://commons.wikimedia.org/wiki/File:A_single_white_feather_closeup.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>pesar (peso)</b> — Tiraspolsky, <a href="https://commons.wikimedia.org/wiki/File:My_weight_67_kg.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>poner (pongo)</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:A_hand_reaches_for_a_cup_of_coffee.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>poner la mesa</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Elegant_table_setting_with_vintage_china_and_golden_cutlery_at_a_dining_occasion.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>pálido/a</b> — Jason Deines, <a href="https://www.pexels.com/photo/sick-blonde-girl-in-bed-19386204/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>recibir</b> — Kampus Production, <a href="https://www.pexels.com/photo/a-woman-receiving-a-package-8931691/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>redondo/a</b> — Windmemories, <a href="https://commons.wikimedia.org/wiki/File:20241025_Blue_and_White_Porcelain_Plate,_Qianlong_Reign_of_Qing_Dynasty.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>regalar</b> — Antoni Shkraba, <a href="https://www.pexels.com/photo/person-giving-a-gift-box-5493207/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>reír (río, ríes)</b> — Basile Morin, <a href="https://commons.wikimedia.org/wiki/File:Laughing_woman.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>roto/a</b> — ProjectManhattan, <a href="https://commons.wikimedia.org/wiki/File:Broken_Plate.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>salir (salgo)</b> — cottonbro studio, <a href="https://www.pexels.com/photo/man-walking-out-the-door-6566807/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>saltar</b> — Jason clendenen, <a href="https://commons.wikimedia.org/wiki/File:Beach_Jump.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>sano/a ↔ enfermo/a (left)</b> — Ed Yourdon, <a href="https://commons.wikimedia.org/wiki/File:Jogging_couple_-_legs.jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>sano/a ↔ enfermo/a (right)</b> — Andrea Piacquadio, <a href="https://www.pexels.com/photo/a-sick-girl-wiping-her-nose-with-tissue-3765115/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>silencioso/a ↔ ruidoso/a (left)</b> — Bbfd, <a href="https://commons.wikimedia.org/wiki/File:Periodicals_Quiet_Reading_Room_Chapel_Hill_Public_Library.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>silencioso/a ↔ ruidoso/a (right)</b> — Birgit Fostervold, <a href="https://commons.wikimedia.org/wiki/File:BABYMETAL_Tons_of_Rock_Oslo_2026_07.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>soleado/a</b> — Khanahmedsam, <a href="https://commons.wikimedia.org/wiki/File:Bright_Shades_Of_Sky_Ans_Sparkling_Sun_,_Aligarh.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>subir</b> — Daniel Case, <a href="https://commons.wikimedia.org/wiki/File:Tourists_climbing_lower_stairs_of_Pyramid_of_the_Sun_at_Teotihuacan.jpg" rel="noopener" target="_blank">CC BY-SA 3.0</a> (Wikimedia Commons)</li><li><b>tocar</b> — Wilfredor, <a href="https://commons.wikimedia.org/wiki/File:Man_playing_Brazilian_folk_music_of_Recife.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>tomar el sol</b> — Maciej Serafinowicz maciejserafinowicz, <a href="https://commons.wikimedia.org/wiki/File:Women_Sunbathing_on_Beach_(Unsplash).jpg" rel="noopener" target="_blank">CC0</a> (Wikimedia Commons)</li><li><b>tomar una copa</b> — Sgt. Tresa L. Allemang, <a href="https://commons.wikimedia.org/wiki/File:Linguists_say_%27Bonjour%27_to_France_-_Military_linguists_visit_France_for_language_immersion_DVIDS136564.jpg" rel="noopener" target="_blank">Public domain</a> (Wikimedia Commons)</li><li><b>torcerse el tobillo (me he torcido el tobillo)</b> — Kindel Media, <a href="https://www.pexels.com/photo/a-person-s-hands-holding-ankle-7298647/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>trabajar</b> — DERDAKI ILIAS, <a href="https://commons.wikimedia.org/wiki/File:Wikimedia_Morocco_Mini-Hackathon_2026_day_1_-_Person_working_at_desk_with_laptop_and_bag_-_0033.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>tumbado/a</b> — Shixart1985, <a href="https://commons.wikimedia.org/wiki/File:Elderly_person_reading_a_book_while_lying_on_a_couch_in_a_living_room_during_the_afternoon.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>turístico/a</b> — Marek Ślusarczyk (Tupungato) Photo portfolio, <a href="https://commons.wikimedia.org/wiki/File:006_Street_in_Centro_Hist%C3%B3rico,_Malaga,_Spain.jpg" rel="noopener" target="_blank">CC BY 3.0</a> (Wikimedia Commons)</li><li><b>un paquete de sal</b> — N509FZ, <a href="https://commons.wikimedia.org/wiki/File:China_Salt_low_sodium_iodized_salt_on_shelf_(20230824183556).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>una pizca de sal</b> — RDNE Stock project, <a href="https://www.pexels.com/photo/a-hands-spreading-salt-5737458/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>urgencias (ir a urgencias)</b> — 19Tarrestnom65, <a href="https://commons.wikimedia.org/wiki/File:Hospital_Santa_B%C3%A1rbara,_Urgencias,_Puertollano.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>vender</b> — Adam Jones, <a href="https://commons.wikimedia.org/wiki/File:Woman_Vendor_at_Fruit_Stall_-_Thursday_Market_-_Narvarte_-_Mexico_City_-_Mexico.jpg" rel="noopener" target="_blank">CC BY 2.0</a> (Wikimedia Commons)</li><li><b>ver películas</b> — Ron Lach, <a href="https://www.pexels.com/photo/friends-sitting-on-the-couch-and-watching-film-9807277/" rel="noopener" target="_blank">Pexels License</a> (Pexels)</li><li><b>vivo/a ↔ muerto/a (left)</b> — Sundelick nkosi, <a href="https://commons.wikimedia.org/wiki/File:Potted_plant_with_beautiful_green_flower.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li><li><b>vivo/a ↔ muerto/a (right)</b> — daryl_mitchell from Saskatoon, Saskatchewan, Canada, <a href="https://commons.wikimedia.org/wiki/File:Spooky_Container_(8256112173).jpg" rel="noopener" target="_blank">CC BY-SA 2.0</a> (Wikimedia Commons)</li><li><b>volar (vuelo)</b> — Di7ane, <a href="https://commons.wikimedia.org/wiki/File:A_bird_flying_over_the_reserve_(1).jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a> (Wikimedia Commons)</li></ul></details></section>
+<section class="tab" id="t-lecciones" data-tab="lecciones" hidden><div id="lx"></div></section>
 <section class="tab" id="t-repaso" data-tab="repaso" hidden>
 <p class="lede">Spaced review, a few minutes a day. Every word from <a href="#vocab" data-go="vocab">Vocabulario</a> and every mistake you make in <a href="#practica" data-go="practica">Práctica</a> and <a href="#examen" data-go="examen">Examen</a> comes back just before you would forget it. Write or say the answer and the site checks it; <b>Escuchar</b> cards play the Spanish and you write what it means; in <b>Pensar</b> mode you rate yourself (Otra vez, Difícil, Bien, Fácil). Saved on this device.</p>
 <div id="rp" class="rp"></div>
@@ -2441,6 +2661,7 @@ html.study #t-repaso{padding-top:12px}
 <tr><td>hacer <s>mandados</s></td><td>hacer <b>recados</b></td><td class="les">L46</td></tr>
 <tr><td><s>limpiar</s> la mesa (after eating)</td><td><b>recoger</b> la mesa</td><td class="les">L46</td></tr>
 </tbody></table></div></section>
+<section class="tab" id="t-practicar" data-tab="practicar" hidden><div id="px"></div></section>
 <section class="tab" data-tab="practica" hidden="" id="t-practica">
 <div class="xbar">
 <div class="xscore"><span class="xlabel">Puntos</span><span class="x-total mono">0 / 0</span><span class="xbarline"><i class="x-fill"></i></span></div>
@@ -2680,6 +2901,7 @@ html.study #t-repaso{padding-top:12px}
 <li><details><summary><span class="q">¿Qué quehacer no te gusta nada?</span></summary><p class="a">No me gusta nada planchar.</p></details></li>
 <li><details><summary><span class="q">¿Quién hace la compra en tu casa?</span></summary><p class="a">Mi madre hace la compra. / Yo hago la compra los sábados.</p></details></li>
 </ol></section>
+<section class="tab" id="t-progreso" data-tab="progreso" hidden><div id="gx"></div></section>
 </main>
 <script>
 (function(){
@@ -2946,7 +3168,7 @@ html.study #t-repaso{padding-top:12px}
             if (st.v === opt && opt !== it.a) b.classList.add("wrong");
           } else {
             b.addEventListener("click", function(){
-              S[id] = { v: opt, s: opt === it.a ? "ok" : "bad" }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally();
+              S[id] = { v: opt, s: opt === it.a ? "ok" : "bad" }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally(); if (li._onAns) li._onAns(S[id]);
             });
           }
           ctl.appendChild(b);
@@ -2961,7 +3183,7 @@ html.study #t-repaso{padding-top:12px}
           if (empty){ empty.focus(); return; }
           var v = gaps.map(function(x){ return x.value.trim(); }).join(", ");
           var r = grade(it, v); if (!r) return;
-          S[id] = { v: v, s: r.s, m: r.m }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally();
+          S[id] = { v: v, s: r.s, m: r.m }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally(); if (li._onAns) li._onAns(S[id]);
           var next = li.nextElementSibling && li.nextElementSibling.querySelector("input:not([readonly])");
           if (next) next.focus({ preventScroll: true });
         };
@@ -2983,7 +3205,7 @@ html.study #t-repaso{padding-top:12px}
         var go = function(){
           var r = grade(it, inp.value);
           if (!r){ inp.focus(); return; }
-          S[id] = { v: inp.value, s: r.s, m: r.m }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally();
+          S[id] = { v: inp.value, s: r.s, m: r.m }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally(); if (li._onAns) li._onAns(S[id]);
           var next = li.nextElementSibling && li.nextElementSibling.querySelector("input:not([readonly])");
           if (next) next.focus({ preventScroll: true });
         };
@@ -3002,7 +3224,7 @@ html.study #t-repaso{padding-top:12px}
             ctl.appendChild(r2);
             [["ok", "Lo tenía bien"], ["bad", "Fallé"]].forEach(function(p){
               var mb = document.createElement("button"); mb.type = "button"; mb.className = "opt"; mb.textContent = p[1];
-              mb.addEventListener("click", function(){ S[id] = { s: p[0] }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally(); });
+              mb.addEventListener("click", function(){ S[id] = { s: p[0] }; save(); rpHook(cfg.prefix, id, S[id]); drawItem(li, it, id); tally(); if (li._onAns) li._onAns(S[id]); });
               ctl.appendChild(mb);
             });
           });
@@ -3175,7 +3397,20 @@ html.study #t-repaso{padding-top:12px}
       S = {}; save(); render();
     });
     render();
-    return { tally: tally };
+    /* R3 (20 Dec 2026): what the Práctica rounds, the lecture pages and Progreso need from a quiz */
+    function redraw(ids){
+      ids.forEach(function(id){
+        var k = id.lastIndexOf("-"), sid = id.slice(0, k), i = +id.slice(k + 1);
+        var box = document.getElementById(cfg.prefix + "s-" + sid); if (!box) return;
+        var set = null; groups.some(function(g){ return g.sets.some(function(x){ if (x.id === sid){ set = x; return true; } }); });
+        var li = box.querySelectorAll("ol.items > li")[i]; if (set && li) drawItem(li, set.items[i], id);
+      });
+      tally();
+    }
+    return { tally: tally, prefix: cfg.prefix, groups: groups, draw: drawItem, redraw: redraw,
+      st: function(id){ return S[id]; },
+      clear: function(ids){ ids.forEach(function(id){ delete S[id]; }); save(); redraw(ids); },
+      setOk: function(id){ if (S[id]){ S[id].s = "ok"; delete S[id].m; save(); tally(); } } };
   }
 
   function mount(prefix, groups, key, collapsible, parts){
@@ -3300,7 +3535,11 @@ html.study #t-repaso{padding-top:12px}
     var w = { id: id, es: es, en: en, ur: urEl ? urEl.textContent : "", img: im ? im.getAttribute("data-img") : "", theme: th ? (th.dataset.title || "") : "", r: r, tag: tag ? tag.textContent : "" };
     WBY[id] = w; WORDS.push(w);
   });
-  function wInRange(w){ return RANGE === "all" || w.r.indexOf(RANGE) >= 0; }
+  /* R4 (20 Dec 2026): Repaso has its own range (Ajustes · Lecciones); it starts from the old Mostrar choice */
+  if (!RP.cfg.rng){ RP.cfg.rng = ["a", "b", "c", "d"].indexOf(RANGE) >= 0 ? RANGE : "all"; }
+  function RR(){ return RP.cfg.rng || "all"; }
+  function rInRange(r){ return RR() === "all" || !r || r.indexOf(RR()) >= 0; }
+  function wInRange(w){ return RR() === "all" || w.r.indexOf(RR()) >= 0; }
   /* new words come newest lecture first (L46 before L45 …); words with no lecture tag count as the start of their block */
   var RSTART = { a: 1, b: 13, c: 25, d: 37 }, NEWORD = null;
   function lecOf(w){ var m = /L(\d+)/.exec(w.tag || ""), n = 0; if (m) n = +m[1]; (w.tag.match(/L(\d+)/g) || []).forEach(function(x){ n = Math.max(n, +x.slice(1)); }); return n || RSTART[w.r.charAt(0)] || 0; }
@@ -3449,13 +3688,13 @@ html.study #t-repaso{padding-top:12px}
     Object.keys(RP.mq).forEach(function(id){ var s = RP.srs[id]; if (s && s.d <= now) dueQ++; });
     return { dueW: dueW, dueQ: dueQ, fresh: Math.min(budget(), unseen), unseen: unseen };
   }
-  function buildQueue(){
+  function buildQueue(noNew){
     var now = Date.now(), q = [], SIZE = 25;
     Object.keys(RP.mq).forEach(function(id){ var s = RP.srs[id]; if (s && s.d <= now) q.push({ kind: "q", id: id, d: s.d }); });
     var dw = WORDS.filter(function(w){ var s = RP.srs[w.id]; return s && s.d <= now && (wInRange(w) || s.a); }).map(function(w){ var s = RP.srs[w.id]; return s.a ? { kind: "w", id: w.id, d: 0, isNew: true } : { kind: "w", id: w.id, d: s.d }; });
     dw.sort(function(a, b){ return a.d - b.d; });
     q = q.concat(dw).slice(0, SIZE);
-    var room = Math.min(SIZE - q.length, budget());
+    var room = noNew ? 0 : Math.min(SIZE - q.length, budget());
     newOrder().forEach(function(w){ if (room > 0 && wInRange(w) && !RP.srs[w.id]){ q.push({ kind: "w", id: w.id, isNew: true }); room--; } });
     return q;
   }
@@ -3469,7 +3708,7 @@ html.study #t-repaso{padding-top:12px}
     rpSession = null; rpRoot.textContent = ""; appStudy(false);
     var c = counts(), due = c.dueW + c.dueQ, total = due + c.fresh;
     var stats = el("div", "rp-stats");
-    [[due, "para repasar", c.dueQ ? (c.dueQ === 1 ? "1 es un fallo" : c.dueQ + " son fallos") : "palabras y fallos"], [c.fresh, "nuevas hoy", c.unseen + " sin ver en " + RNAME[RANGE]], [streakInfo().n, "días seguidos", RP.last === today() ? "hoy ya cuenta" : "repasa hoy para seguir"]].forEach(function(x){
+    [[due, "para repasar", c.dueQ ? (c.dueQ === 1 ? "1 es un fallo" : c.dueQ + " son fallos") : "palabras y fallos"], [c.fresh, "nuevas hoy", c.unseen + " sin ver en " + RNAME[RR()]], [streakInfo().n, "días seguidos", RP.last === today() ? "hoy ya cuenta" : "repasa hoy para seguir"]].forEach(function(x){
       var b = el("div", "rp-stat"); b.appendChild(el("b", "", String(x[0]))); b.appendChild(el("span", "", x[1])); b.appendChild(el("small", "", x[2])); stats.appendChild(b);
     });
     rpRoot.appendChild(stats);
@@ -3478,7 +3717,7 @@ html.study #t-repaso{padding-top:12px}
       var sb = el("button", "btn rp-start", "Empezar · " + Math.min(25, total) + (Math.min(25, total) === 1 ? " tarjeta" : " tarjetas")); sb.type = "button";
       sb.addEventListener("click", startSession); go.appendChild(sb);
     } else {
-      go.appendChild(el("p", "rp-done", c.unseen ? "Todo hecho por hoy. ✓" : "Todo hecho. ✓ No words left to learn in " + RNAME_EN[RANGE] + "."));
+      go.appendChild(el("p", "rp-done", c.unseen ? "Todo hecho por hoy. ✓" : "Todo hecho. ✓ No words left to learn in " + RNAME_EN[RR()] + "."));
     }
     if (c.unseen && c.fresh < Math.min(10, c.unseen)){
       var mb = el("button", "btn ghost", "10 palabras nuevas más"); mb.type = "button";
@@ -3487,7 +3726,7 @@ html.study #t-repaso{padding-top:12px}
     var qb = el("button", "btn ghost rp-quick", "Práctica rápida · 10 preguntas"); qb.type = "button";
     qb.addEventListener("click", rpQuick); go.appendChild(qb);
     rpRoot.appendChild(go);
-    rpRoot.appendChild(el("p", "small", "Words come from " + RNAME_EN[RANGE] + " (change it with the Mostrar buttons). Your mistakes from Práctica and Examen are always included" + (RP.cleared ? "; " + RP.cleared + " already fixed." : ".")));
+    rpRoot.appendChild(el("p", "small", "Words come from " + RNAME_EN[RR()] + " (change it in Ajustes · Lecciones, below). Your mistakes from Práctica and Examen are always included" + (RP.cleared ? "; " + RP.cleared + " already fixed." : ".")));
 
     /* progress per theme */
     var th = {}, order = [];
@@ -3516,6 +3755,7 @@ html.study #t-repaso{padding-top:12px}
       s.addEventListener("change", function(){ RP.cfg[key] = key === "np" ? +s.value : s.value; rpSave(); rpHome(); });
       w.appendChild(s); st.appendChild(w);
     }
+    sel("Lecciones", "rng", [["all", "Todas"], ["a", "1–12"], ["b", "13–24"], ["c", "25–36"], ["d", "37–48"]]);
     sel("Nuevas por día", "np", [[5, "5"], [10, "10"], [14, "14"], [20, "20"], [30, "30"]]);
     sel("Tipo de tarjeta", "mode", [["mix", "Mezcla"], ["write", "Escribir"], ["listen", "Escuchar"], ["dict", "Dictado"], ["speak", "Hablar"], ["think", "Pensar"]]);
     sel("Dirección (Hablar y Pensar)", "dir", [["mix", "Mezcla"], ["es", "Español → inglés"], ["en", "Inglés / foto → español"]]);
@@ -3601,6 +3841,16 @@ html.study #t-repaso{padding-top:12px}
     }
     return out;
   }
+  /* R4: a session from any list of cards (lecture warm-up, Fallos, Escuchar, plan steps) */
+  function startCustom(q, title, opt){
+    opt = opt || {};
+    q = opt.noLearn ? q : learnify(q);
+    if (!q.length){ toast(opt.empty || "Nothing to review here right now."); return false; }
+    rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0, theme: title, force: opt.force || null };
+    show("repaso", true); appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
+    window.scrollTo(0, 0); return true;
+  }
+  function startReviews(){ return startCustom(buildQueue(true), "", { empty: "Nothing to review right now. ¡Muy bien!" }); }
   function startSession(){
     var q = learnify(buildQueue()); if (!q.length){ rpHome(); return; }
     rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0 };
@@ -3668,7 +3918,7 @@ html.study #t-repaso{padding-top:12px}
     var map = qmap(), by = {}, gs = [];
     Object.keys(map).forEach(function(id){
       if (id.indexOf("q:practica-") !== 0) return;
-      var m = map[id]; if ((m.it.t !== "type" && m.it.t !== "mc") || !inRange(m.g.range)) return;
+      var m = map[id]; if ((m.it.t !== "type" && m.it.t !== "mc") || !rInRange(m.g.range)) return;
       if (!by[m.g.id]){ by[m.g.id] = []; gs.push(m.g.id); } by[m.g.id].push(id);
     });
     if (!gs.length){ toast("No questions for these lectures."); return; }
@@ -3839,7 +4089,7 @@ html.study #t-repaso{padding-top:12px}
     if (S0.i >= S0.q.length){ return drawDone(); }
     var card = cardOf(S0.q[S0.i]); if (!card){ S0.i++; return drawCard(); }
     var qi = S0.q[S0.i], ckey = qi.kind + ":" + qi.id;
-    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "type" ? "write" : "lmc") : pickType(card));
+    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "type" ? "write" : "lmc") : S0.force && card.kind === "w" ? S0.force : pickType(card));
     S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false;
     if (S0.base == null){ var dk = {}; S0.q.forEach(function(x){ dk[x.kind + ":" + x.id] = 1; }); S0.base = Object.keys(dk).length; S0.seen = {}; S0.nseen = 0; S0.fin = {}; S0.nfin = 0; S0.r1 = 0; }
     if (!S0.seen[ckey]){ S0.seen[ckey] = 1; S0.nseen++; }
@@ -4490,7 +4740,7 @@ html.study #t-repaso{padding-top:12px}
     var h = document.createElement("h2"); h.textContent = "En esta página"; tocEl.appendChild(h);
     var l = document.createElement("nav"); l.className = "toc-l"; tocEl.appendChild(l);
     document.body.appendChild(tocEl);
-    var rangeEl = document.querySelector(".wrap.head .range"), home = rangeEl && rangeEl.parentNode, navIn = document.querySelector(".tabs .in");
+    var rangeEl = null, home = null, navIn = null;   /* R4: the Mostrar buttons live in Lecciones (hub136.js), not in the header or side bar */
     function place(){
       if (rangeEl && navIn){ if (WIDE.matches){ if (rangeEl.parentNode !== navIn) navIn.appendChild(rangeEl); } else if (rangeEl.parentNode !== home) home.appendChild(rangeEl); }
       buildToc();
@@ -4887,8 +5137,9 @@ html.study #t-repaso{padding-top:12px}
      Runs inside the engine (appended before its last "})();"), so it uses show, tabBtns, counts, WORDS, RP,
      rpSession, startSession, rpQuick, PRACTICE, EXAM, toast. Names start with "app" to avoid clashes. */
   var appReady = false;
-  var APP_GROUP = { resumen: "inicio", repaso: "repaso", reglas: "estudiar", frases: "estudiar", numeros: "estudiar", vocab: "estudiar", espana: "estudiar", practica: "practicar", examen: "practicar", oral: "practicar" };
-  var APP_LASTKEY = "a1-lec136-last", APP_GROUPLAST = { estudiar: "reglas", practicar: "practica" };
+  /* R4 (20 Dec 2026): five groups, as in the bottom bar: Hoy · Lecciones · Repaso · Practicar · Estudiar */
+  var APP_GROUP = { resumen: "hoy", progreso: "hoy", lecciones: "lecciones", repaso: "repaso", reglas: "estudiar", frases: "estudiar", numeros: "estudiar", vocab: "estudiar", espana: "estudiar", practicar: "practicar", practica: "practicar", examen: "practicar", oral: "practicar" };
+  var APP_LASTKEY = "a1-lec136-last", APP_GROUPLAST = { estudiar: "reglas", practicar: "practicar" };
   try { var _gl = JSON.parse(localStorage.getItem("a1-lec136-grouplast") || "{}"); if (_gl.estudiar) APP_GROUPLAST.estudiar = _gl.estudiar; if (_gl.practicar) APP_GROUPLAST.practicar = _gl.practicar; } catch (e) {}
 
   function appEl(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -4896,13 +5147,13 @@ html.study #t-repaso{padding-top:12px}
   /* called by show() on every tab change */
   function appShow(name){
     if (!appReady) return;
-    var g = APP_GROUP[name] || "inicio", root = document.documentElement;
+    var g = APP_GROUP[name] || "hoy", root = document.documentElement;
     root.setAttribute("data-grp", g);
     if (g === "estudiar" || g === "practicar"){ APP_GROUPLAST[g] = name; try { localStorage.setItem("a1-lec136-grouplast", JSON.stringify(APP_GROUPLAST)); } catch (e) {} }
     Array.prototype.forEach.call(document.querySelectorAll(".bnav button[data-bgo]"), function(b){
       if (b.getAttribute("data-bgo") === g) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
-    if (name === "resumen") appHoy();
+    hubShow(name);
     if (name !== "repaso") appStudy(false);
     /* the strip scrolls so the open tab is fully visible */
     var tl = document.querySelector(".tabs .tl"), cur = tl && tl.querySelector("button[aria-selected='true']");
@@ -5037,23 +5288,24 @@ html.study #t-repaso{padding-top:12px}
     try { localStorage.setItem(APP_LASTKEY, JSON.stringify({ tab: "practica", id: d.id, title: t ? t.textContent : "Práctica" })); } catch (e) {}
   }, true);
 
-  /* ---- phone bottom bar: Inicio · Repaso · Estudiar · Practicar · Buscar ---- */
+  /* ---- phone bottom bar: Hoy · Lecciones · Repaso · Practicar · Estudiar ---- */
   (function(){
-    tabBtns.forEach(function(b){ b.setAttribute("data-g", APP_GROUP[b.dataset.go] || "inicio"); });
+    tabBtns.forEach(function(b){ b.setAttribute("data-g", APP_GROUP[b.dataset.go] || "hoy"); });
     var ICON = {
-      inicio: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      hoy: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      lecciones: '<rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12.5h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
       repaso: '<rect x="4" y="6" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5h10a2 2 0 0 1 2 2V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
       estudiar: '<path d="M3.5 6.5C6 5 9 5 12 6.8 15 5 18 5 20.5 6.5V19c-2.5-1.4-5.5-1.4-8.5.4-3-1.8-6-1.8-8.5-.4z M12 6.8v12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
       practicar: '<path d="M5 12.5l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
       buscar: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' };
     var nav = appEl("nav", "bnav"); nav.setAttribute("aria-label", "Main");
-    [["inicio", "Inicio"], ["repaso", "Repaso"], ["estudiar", "Estudiar"], ["practicar", "Practicar"], ["buscar", "Buscar"]].forEach(function(x){
+    [["hoy", "Hoy"], ["lecciones", "Lecciones"], ["repaso", "Repaso"], ["practicar", "Practicar"], ["estudiar", "Estudiar"]].forEach(function(x){
       var b = appEl("button"); b.type = "button"; b.setAttribute("data-bgo", x[0]);
       b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + ICON[x[0]] + "<\/svg>";
       b.appendChild(appEl("span", "", x[1]));
       b.addEventListener("click", function(){
-        if (x[0] === "buscar"){ var sb = document.querySelector(".tabs .sbtn"); if (sb) sb.click(); return; }
-        var tab = x[0] === "inicio" ? "resumen" : x[0] === "repaso" ? "repaso" : APP_GROUPLAST[x[0]];
+        var tab = x[0] === "hoy" ? "resumen" : x[0] === "estudiar" ? APP_GROUPLAST.estudiar : x[0];
+        if (x[0] === "lecciones") hubLx = 0;          /* the Lecciones button always opens the list */
         show(tab, true); window.scrollTo(0, 0);
       });
       nav.appendChild(b);
@@ -5063,6 +5315,711 @@ html.study #t-repaso{padding-top:12px}
 
   appReady = true;
   appShow((document.querySelector(".tabs button[aria-selected='true']") || { dataset: { go: "resumen" } }).dataset.go);
+
+  /* ---------- R3 + R4 of the redesign (20 Dec 2026) ----------
+     Práctica in short rounds, a page per lecture (Lecciones), Plan de hoy on Hoy, the Practicar hub,
+     Simulacro de examen and Progreso. Runs inside the engine after app136.js, so it uses show, setRange, RANGE,
+     quizzes, PRACTICE, EXAM, WORDS, RP, counts, startCustom, startList, rpQuick, say, sayBtn, picture, grade,
+     gapBoxes, toast and el. Names start with "hub". Nothing here changes a storage key: Práctica answers go
+     into a1-lec124-prac-v1 exactly as on the worksheet. */
+  var hubLx = 0, hubLmode = "despues", hubIx = null, hubRun = null;
+  try { hubLmode = localStorage.getItem("a1-lec136-lmode") || "despues"; } catch (e) {}
+  var HQ = quizzes[0], HX = quizzes[1];
+  var BLK = { a: [1, 12], b: [13, 24], c: [25, 36], d: [37, 48] }, BNAME = { a: "1–12", b: "13–24", c: "25–36", d: "37–48" };
+  function hubBlk(n){ return "abcd".charAt(Math.floor((n - 1) / 12)); }
+  function hubL(t){
+    var out = [];
+    String(t || "").replace(/L(\d+)\s*[–-]\s*L?(\d+)|L(\d+)/g, function(m, a, b, c){
+      if (c){ out.push(+c); return m; }
+      var x = +a, y = +b; if (y >= x && y - x < 48) for (var k = x; k <= y; k++) out.push(k);
+      return m;
+    });
+    return out;
+  }
+  function hubTitle(sum){ var c = sum.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll(".les, .nuevo, small, .tn, .vcount, .sayb"), function(x){ x.remove(); }); return c.textContent.replace(/\s+/g, " ").trim(); }
+  function hubSvg(k, s){
+    var P = {
+      x: '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+      check: '<path d="M5 12.5l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      search: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.6-5 3.6-8.4 2.4 1.6 3 3.6 2.6 5.4 1-.4 1.8-1.4 2-2.6 1.6 1.4 1.8 3.4 1.8 5.6 0 3.2-2.4 5.6-4 5.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      exam: '<rect x="5" y="3.5" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      redo: '<path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      list: '<rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      topic: '<path d="M4 7h16M4 12h10M4 17h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      ear: '<path d="M8 15c0-6 1.5-10 5-10s5 2.6 5 5.5c0 3-3 3.6-3 6.5S13 21 11 21s-3-1.5-3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      mic: '<rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+    };
+    return '<svg class="ico" viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" aria-hidden="true">' + P[k] + "<\/svg>";
+  }
+  function hubBtn(cls, txt, fn, ico){ var b = el("button", cls); b.type = "button"; if (ico) b.innerHTML = hubSvg(ico, 18); b.appendChild(document.createTextNode(txt)); if (fn) b.addEventListener("click", fn); return b; }
+  function hubBar(v, cls){ var b = el("span", "hub-mbar" + (cls ? " " + cls : "")), i = el("i"); i.style.width = Math.round(Math.max(0, Math.min(1, v)) * 100) + "%"; b.appendChild(i); return b; }
+  function hubPct(v){ return Math.round(v * 100) + " %"; }
+  function hubGet(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
+  function hubPut(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- what belongs to each lecture (built once from the page and the data) ---------- */
+  function hubIdx(){
+    if (hubIx) return hubIx;
+    var L = {}, top = 0, newL = 0;
+    function lec(n){ if (!L[n]) L[n] = { n: n, words: [], sets: [], xsets: [], reglas: [], frases: [], oral: [], espana: [], titles: {} }; if (n > top) top = n; return L[n]; }
+    WORDS.forEach(function(w){ hubL(w.tag).forEach(function(n){ var x = lec(n); if (x.words.indexOf(w) < 0) x.words.push(w); }); });
+    PRACTICE.forEach(function(g){ g.sets.forEach(function(s){ hubL(s.src).forEach(function(n){ lec(n).sets.push({ g: g, s: s }); }); }); });
+    EXAM.forEach(function(g){ g.sets.forEach(function(s){ hubL(s.src).forEach(function(n){ lec(n).xsets.push({ g: g, s: s }); }); }); });
+    [["reglas", "#t-reglas details"], ["frases", "#t-frases details"]].forEach(function(p){
+      Array.prototype.forEach.call(document.querySelectorAll(p[1]), function(d){
+        var sm = d.querySelector(":scope > summary"), ls = sm && sm.querySelector(".les"); if (!ls) return;
+        var ns = hubL(ls.textContent), t = hubTitle(sm);
+        ns.forEach(function(n){ var x = lec(n); x[p[0]].push({ d: d, t: t }); if (ns.length === 1) x.titles[p[0]] = t; });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#t-oral h4.vsub, #t-oral h3, #t-oral h2"), function(h){
+      var parts = h.textContent.trim().split("·"), head = [];
+      while (parts.length && /^\s*L\d+(\s*[–-]\s*L?\d+)?\s*$/.test(parts[0])) head.push(parts.shift());
+      if (!head.length) return;
+      var ol = h.nextElementSibling; if (!ol || !ol.matches("ol.oral")) return;
+      var ns = hubL(head.join(" · ")), tt = parts.join("·").trim();
+      ns.forEach(function(n){ var x = lec(n); if (tt && (ns.length === 1 || !x.titles.oral)) x.titles.oral = tt; Array.prototype.forEach.call(ol.children, function(li){ x.oral.push(li); }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#t-espana tr"), function(tr){ var l = tr.querySelector("td.les"); if (!l) return; hubL(l.textContent).forEach(function(n){ lec(n).espana.push(tr); }); });
+    var chip = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#t-resumen ol.lectures > li"), function(li){ var ln = li.querySelector(".lnum"), as = li.querySelectorAll(".ltopics a"); if (ln && as.length) chip[+ln.textContent.replace(/\D/g, "")] = Array.prototype.slice.call(as, 0, 2).map(function(a){ return a.textContent.trim(); }).join(" · "); });
+    var nl = document.querySelector("#t-resumen ol.lectures > li .nuevo");
+    if (nl){ var ln = nl.closest("li").querySelector(".lnum"); if (ln) newL = +ln.textContent.replace(/\D/g, ""); }
+    Object.keys(L).forEach(function(k){
+      var x = L[k];
+      x.title = x.titles.frases || x.titles.oral || x.titles.reglas || chip[x.n] || (x.sets[0] && (x.sets[0].s.title || "").replace(/^L\d+\s*·\s*/, "")) || "Lección " + x.n;
+    });
+    hubIx = { L: L, top: Math.min(48, top), newL: newL || top };
+    return hubIx;
+  }
+  function hubLec(n){ return hubIdx().L[n] || null; }
+  /* share of a lecture (or a list of sets) that is done: words known (3 days or more) and Práctica answered right */
+  function hubSetPts(q, set){ var n = set.items.length, pts = 0, done = 0; set.items.forEach(function(it, i){ var st = q.st(set.id + "-" + i); if (st){ done++; pts += st.s === "ok" ? 1 : st.s === "almost" ? .5 : 0; } }); return { n: n, done: done, pts: pts }; }
+  function hubMastery(n){
+    var x = hubLec(n); if (!x) return -1;
+    var parts = [];
+    if (x.words.length) parts.push(x.words.filter(function(w){ return level(w.id) >= 2; }).length / x.words.length);
+    if (x.sets.length){ var a = 0, b = 0; x.sets.forEach(function(o){ var r = hubSetPts(HQ, o.s); a += r.pts; b += r.n; }); if (b) parts.push(a / b); }
+    if (!parts.length) return 0;
+    return parts.reduce(function(s, v){ return s + v; }, 0) / parts.length;
+  }
+  function hubBlockReady(b){
+    var parts = [], ws = WORDS.filter(function(w){ return w.r.indexOf(b) >= 0; });
+    if (ws.length) parts.push(ws.filter(function(w){ return level(w.id) >= 2; }).length / ws.length);
+    var a = 0, t = 0; PRACTICE.forEach(function(g){ if (g.range !== b) return; g.sets.forEach(function(s){ var r = hubSetPts(HQ, s); a += r.pts; t += r.n; }); }); if (t) parts.push(a / t);
+    var sims = hubGet("a1-lec136-sim", []).filter(function(r){ return r.b === b; }); if (sims.length) parts.push(sims[sims.length - 1].m / 20);
+    return parts.length ? parts.reduce(function(s, v){ return s + v; }, 0) / parts.length : 0;
+  }
+
+  /* ---------- a full-screen frame for rounds and the Simulacro ---------- */
+  function hubFrame(label, onExit){
+    var ov = el("div", "hx"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", label);
+    var inn = el("div", "hx-in"), hd = el("div", "hx-hd");
+    var x = el("button", "hx-x"); x.type = "button"; x.setAttribute("aria-label", "Salir"); x.innerHTML = hubSvg("x", 22);
+    var bar = el("span", "hx-bar"), bi = el("i"); bar.appendChild(bi);
+    var left = el("span", "hx-left mono"), extra = el("span", "hx-extra");
+    hd.appendChild(x); hd.appendChild(bar); hd.appendChild(left); hd.appendChild(extra);
+    var body = el("div", "hx-body"), foot = el("div", "hx-foot");
+    inn.appendChild(hd); inn.appendChild(body); inn.appendChild(foot); ov.appendChild(inn);
+    document.body.appendChild(ov); document.documentElement.classList.add("hx-on");
+    var f = { ov: ov, body: body, foot: foot, extra: extra,
+      prog: function(p, t){ bi.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + "%"; left.textContent = t || ""; },
+      clear: function(){ body.textContent = ""; foot.textContent = ""; ov.scrollTop = 0; },
+      close: function(){ try { if (TTS) speechSynthesis.cancel(); } catch (e) {} ov.remove(); document.documentElement.classList.remove("hx-on"); if (onExit) onExit(); } };
+    x.addEventListener("click", f.close);
+    ov.addEventListener("keydown", function(e){ if (e.key === "Escape"){ e.preventDefault(); f.close(); } });
+    return f;
+  }
+  function hubKeys(get){
+    var row = el("div", "hx-keys"); row.setAttribute("aria-label", "Letras con tilde");
+    ["á", "é", "í", "ó", "ú", "ñ", "ü"].forEach(function(c){
+      var b = el("button", "", c); b.type = "button"; b.addEventListener("mousedown", function(e){ e.preventDefault(); });
+      b.addEventListener("click", function(){ var t = get(); if (!t || t.readOnly) return; var s = t.selectionStart == null ? t.value.length : t.selectionStart, en = t.selectionEnd == null ? s : t.selectionEnd; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.focus(); try { t.setSelectionRange(s + 1, s + 1); } catch (er) {} t.dispatchEvent(new Event("input", { bubbles: true })); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function hubUnmiss(q, id){ var k = "q:" + q.prefix + id; if (RP.mq[k]){ delete RP.mq[k]; delete RP.srs[k]; RP.cleared = (RP.cleared || 0) + 1; rpSave(); } }
+
+  /* ---------- Práctica in short rounds: one question per screen, saved like the worksheet ---------- */
+  function hubRound(q, list, title, more){
+    if (!list.length){ toast("Nothing left to answer here."); return; }
+    var items = list.map(function(o){ return { set: o.set, i: o.i, it: o.set.items[o.i], id: o.set.id + "-" + o.i, g: o.g }; });
+    var k = 0, res = [], lastIn = null;
+    var fr = hubFrame("Práctica · " + title, function(){ hubRun = null; q.redraw(items.map(function(x){ return x.id; })); hubRefresh(); });
+    hubRun = fr;
+    var vt = hubBtn("linkbtn hx-all", "Ver todo", function(){ var x = items[Math.min(k, items.length - 1)]; fr.close(); hubOpenSet(q, x.g, x.set); });
+    fr.extra.appendChild(vt);
+    function draw(){
+      fr.clear(); fr.prog(k / items.length, (k + 1) + " / " + items.length);
+      var x = items[k];
+      fr.body.appendChild(el("p", "hx-k", x.set.src || title));
+      if (x.set.intro) fr.body.appendChild(el("p", "small hx-intro", x.set.intro));
+      if (x.set.img && IMG[x.set.img] && !(x.it.img && IMG[x.it.img])) fr.body.appendChild(picture(x.set.img, "simg", "Picture for these questions (tap to enlarge)"));
+      var ol = el("ol", "items hx-items"), li = el("li"); ol.appendChild(li); fr.body.appendChild(ol);
+      li._onAns = function(st){ answered(x, li, st); };
+      q.draw(li, x.it, x.id);
+      if (x.it.t === "type") fr.body.appendChild(hubKeys(function(){ return lastIn || li.querySelector("input:not([readonly])"); }));
+      li.addEventListener("focusin", function(e){ if (e.target.tagName === "INPUT") lastIn = e.target; });
+      setTimeout(function(){ var i0 = li.querySelector("input:not([readonly])"); if (i0) try { i0.focus({ preventScroll: true }); } catch (e) {} }, 40);
+    }
+    function answered(x, li, st){
+      res[k] = { x: x, st: st };
+      fr.foot.textContent = "";
+      if (st.s !== "ok" && x.it.t === "type"){
+        var mine = hubBtn("btn ghost hx-mine", "Mi respuesta era correcta", function(){ q.setOk(x.id); hubUnmiss(q, x.id); res[k] = { x: x, st: { s: "ok" } }; li._onAns = null; q.draw(li, x.it, x.id); li._onAns = function(s2){ answered(x, li, s2); }; mine.remove(); go.className = "btn block hx-go ok"; toast("Marked as right."); });
+        fr.foot.appendChild(mine);
+      }
+      var go = hubBtn("btn block hx-go " + (st.s === "ok" ? "ok" : st.s === "almost" ? "almost" : "bad"), k + 1 < items.length ? "Continuar" : "Ver el resultado", function(){ k++; if (k < items.length) draw(); else end(); });
+      fr.foot.appendChild(go);
+      setTimeout(function(){ try { go.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    }
+    function end(){
+      fr.clear(); fr.prog(1, "");
+      var pts = 0, miss = [];
+      res.forEach(function(r){ if (!r) return; pts += r.st.s === "ok" ? 1 : r.st.s === "almost" ? .5 : 0; if (r.st.s !== "ok") miss.push(r.x); });
+      var n = res.filter(Boolean).length, pct = n ? pts / n : 0;
+      var c = el("div", "hx-end");
+      c.appendChild(el("p", "rp-stamp" + (pct >= .7 ? "" : " soft"), pct >= .9 ? "¡Excelente!" : pct >= .7 ? "¡Muy bien!" : "¡Sigue así!"));
+      c.appendChild(el("p", "hx-score", String(pts).replace(".", ",") + " / " + n));
+      if (miss.length){
+        c.appendChild(el("p", "hx-k", "Fallos · ya están en Repaso"));
+        var ul = el("ul", "hx-miss");
+        miss.forEach(function(x){ var li = el("li"); li.appendChild(el("span", "", x.it.q.replace(/^\?\?\s*/, ""))); var b = el("b", "", Array.isArray(x.it.a) ? x.it.a[0] : x.it.a); b.setAttribute("lang", "es"); li.appendChild(b); ul.appendChild(li); });
+        c.appendChild(ul);
+      } else c.appendChild(el("p", "", "No mistakes in this round."));
+      fr.body.appendChild(c);
+      var acts = el("div", "hx-acts");
+      if (miss.length) acts.appendChild(hubBtn("btn block", "Repetir fallos", function(){ var ids = miss.map(function(x){ return x.id; }); q.clear(ids); fr.close(); hubRound(q, miss.map(function(x){ return { set: x.set, i: x.i, g: x.g }; }), title, more); }));
+      var nx = more ? more() : [];
+      if (nx.length) acts.appendChild(hubBtn("btn block" + (miss.length ? " ghost" : ""), "Seguir · " + nx.length + " más", function(){ fr.close(); hubRound(q, nx, title, more); }));
+      acts.appendChild(hubBtn("btn ghost block", "Volver", function(){ fr.close(); }));
+      fr.foot.appendChild(acts);
+    }
+    draw();
+  }
+  function hubOpenSet(q, g, set){
+    var tab = q === HX ? "examen" : "practica";
+    if (g && g.range && RANGE !== "all" && g.range.indexOf(RANGE) < 0) setRange("all");
+    show(tab, true);
+    var d = g && document.getElementById(q.prefix + "g-" + g.id); if (d && d.tagName === "DETAILS") d.open = true;
+    setTimeout(function(){ var b = document.getElementById(q.prefix + "s-" + set.id) || d; if (b){ b.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); } }, 60);
+  }
+  function hubTodo(q, sets, n){   /* the next unanswered questions of some sets */
+    var out = [];
+    sets.forEach(function(o){ o.s.items.forEach(function(it, i){ if (out.length < n && !q.st(o.s.id + "-" + i)) out.push({ set: o.s, i: i, g: o.g }); }); });
+    return out;
+  }
+  function hubSetRound(q, o){
+    var all = [o];
+    var first = hubTodo(q, all, 10);
+    if (!first.length){ toast("Every question here is answered. Tap Otra vez to start it again."); return; }
+    hubRound(q, first, o.s.title || o.s.src, function(){ return hubTodo(q, all, 10); });
+  }
+  function hubGroupRound(q, g){
+    var sets = g.sets.map(function(s){ return { g: g, s: s }; });
+    var miss = [];
+    sets.forEach(function(o){ o.s.items.forEach(function(it, i){ var st = q.st(o.s.id + "-" + i); if (st && st.s !== "ok" && miss.length < 10) miss.push({ set: o.s, i: i, g: g }); }); });
+    var todo = hubTodo(q, sets, 10);
+    if (todo.length) hubRound(q, todo, g.title, function(){ return hubTodo(q, sets, 10); });
+    else if (miss.length){ q.clear(miss.map(function(x){ return x.set.id + "-" + x.i; })); hubRound(q, miss, g.title, function(){ return hubTodo(q, sets, 10); }); }
+    else toast("Every question in " + g.title + " is right. ¡Muy bien!");
+  }
+  /* a "Una a una" button at the top of every Práctica topic */
+  document.addEventListener("toggle", function(ev){
+    var d = ev.target;
+    if (!d || d.tagName !== "DETAILS" || !d.open || !d.classList.contains("ptopic") || !d.id || d.id.indexOf("practica-g-") !== 0) return;
+    setTimeout(function(){
+      var body = d.querySelector(":scope > .tbody, :scope > div"); if (!body || body.querySelector(".hx-start")) return;
+      var gid = d.id.slice("practica-g-".length), g = PRACTICE.filter(function(x){ return x.id === gid; })[0]; if (!g) return;
+      var left = 0, n = 0; g.sets.forEach(function(s){ s.items.forEach(function(it, i){ n++; if (!HQ.st(s.id + "-" + i)) left++; }); });
+      var row = el("div", "hx-start");
+      row.appendChild(hubBtn("btn", left ? "Una a una · " + Math.min(10, left) + " preguntas" : "Repetir fallos", function(){ hubGroupRound(HQ, g); }));
+      row.appendChild(el("span", "small", left ? left + " of " + n + " not answered yet. The whole list is below." : "Every question is answered; this repeats the ones you missed."));
+      body.insertBefore(row, body.firstChild);
+    }, 0);
+  }, true);
+
+  /* ---------- Lecciones: the list and a page per lecture ---------- */
+  var hubRangeBox = document.querySelector("header.top .range");
+  function hubLecciones(){
+    var root = document.getElementById("lx"); if (!root) return;
+    if (hubLx) return hubLesson(hubLx);
+    root.textContent = "";
+    var hd = el("div", "hub-hd"); hd.appendChild(el("p", "hub-sub", "Tu curso")); hd.appendChild(el("h2", "hub-h1", "Lecciones")); root.appendChild(hd);
+    if (hubRangeBox){ root.appendChild(hubRangeBox); }
+    root.appendChild(el("p", "small hub-note", "The block you choose here also sets what Estudiar and Practicar show. Repaso has its own setting."));
+    var I = hubIdx(), box = el("section", "hub-card hub-list");
+    var blks = RANGE === "all" ? ["d", "c", "b", "a"] : [RANGE];
+    blks.forEach(function(b){
+      var r = BLK[b]; if (r[0] > I.top + 0) return;
+      if (blks.length > 1) box.appendChild(el("p", "hub-k hub-bk", "Lecciones " + BNAME[b]));
+      for (var n = r[1]; n >= r[0]; n--){
+        (function(n){
+          var x = hubLec(n);
+          if (!x){ if (n > I.top){ var nx = el("div", "hub-lrow next"); nx.appendChild(el("span", "hub-lnum", "L" + n)); nx.appendChild(el("span", "muted", "Próxima clase")); box.appendChild(nx); } return; }
+          var m = hubMastery(n), row = el("button", "hub-lrow"); row.type = "button";
+          row.setAttribute("aria-label", "L" + n + ", " + x.title + ", " + hubPct(m));
+          row.appendChild(el("span", "hub-lnum", "L" + n));
+          var mid = el("span", "hub-lmid"); mid.appendChild(el("b", "", x.title)); mid.appendChild(hubBar(m)); row.appendChild(mid);
+          row.appendChild(n === I.newL ? el("span", "tag-new", "Nueva") : el("span", "mono small muted", hubPct(m)));
+          row.addEventListener("click", function(){ hubLx = n; hubLesson(n); window.scrollTo(0, 0); });
+          box.appendChild(row);
+        })(n);
+      }
+    });
+    root.appendChild(box);
+  }
+  function hubStep(n, done, title, kids){
+    var li = el("li", done ? "done" : "");
+    var st = el("span", "hub-step"); st.innerHTML = done ? hubSvg("check", 16) : String(n); li.appendChild(st);
+    var c = el("section", "hub-card"); c.setAttribute("aria-label", title); c.appendChild(el("p", "hub-k", title));
+    kids.forEach(function(k){ if (k) c.appendChild(k); });
+    li.appendChild(c); return li;
+  }
+  function hubClone(node, skipSummary){
+    var c = el("div", "hub-clone");
+    Array.prototype.forEach.call(node.childNodes, function(ch){ if (skipSummary && ch.tagName === "SUMMARY") return; c.appendChild(ch.cloneNode(true)); });
+    Array.prototype.forEach.call(c.querySelectorAll("[id]"), function(x){ x.removeAttribute("id"); });
+    return c;
+  }
+  function hubFold(t, src){
+    var d = el("details", "hub-fold"), s = el("summary"); s.appendChild(el("span", "", t)); d.appendChild(s);
+    d.addEventListener("toggle", function(){ if (d.open && !d._f){ d._f = 1; d.appendChild(hubClone(src, true)); } });
+    return d;
+  }
+  function hubWordTiles(ws, max){
+    var g = el("div", "hub-wgrid");
+    ws.slice(0, max).forEach(function(w){
+      var t = el("div", "hub-wt" + (RP.srs[w.id] ? " seen" : ""));
+      if (w.img && IMG[w.img]){ var im = document.createElement("img"); im.alt = ""; im.setAttribute("data-img", w.img); im.loading = "lazy"; putPic(im, w.img); t.appendChild(im); }
+      else t.appendChild(el("span", "hub-wi", w.es.replace(/^(el|la|los|las|un|una)\s+/i, "").charAt(0).toUpperCase()));
+      var b = el("b", "", w.es); b.setAttribute("lang", "es"); t.appendChild(b); t.appendChild(el("span", "", w.en));
+      g.appendChild(t);
+    });
+    return g;
+  }
+  function hubMistakes(n){   /* answers that were wrong or almost in this lecture's sets */
+    var x = hubLec(n), out = [];
+    [[HQ, x.sets], [HX, x.xsets]].forEach(function(p){ p[1].forEach(function(o){ o.s.items.forEach(function(it, i){ var st = p[0].st(o.s.id + "-" + i); if (st && st.s !== "ok") out.push({ q: p[0], o: o, it: it, i: i, st: st }); }); }); });
+    return out;
+  }
+  function hubLesson(n){
+    var root = document.getElementById("lx"), x = hubLec(n), I = hubIdx(); if (!root || !x){ hubLx = 0; return hubLecciones(); }
+    root.textContent = "";
+    var back = hubBtn("hub-back", "Lecciones", function(){ hubLx = 0; hubLecciones(); window.scrollTo(0, 0); }, "back"); root.appendChild(back);
+    var head = el("div", "hub-lhead"); head.appendChild(el("span", "hub-lbig", "L" + n));
+    var ht = el("div", "hub-lht"); if (n === I.newL) ht.appendChild(el("span", "tag-new", "Nueva")); ht.appendChild(el("h2", "hub-h1", x.title)); head.appendChild(ht); root.appendChild(head);
+    var m = hubMastery(n), pr = el("div", "hub-prow"); pr.appendChild(hubBar(m, "grow")); pr.appendChild(el("span", "mono small muted", hubPct(m))); root.appendChild(pr);
+    var seg = el("div", "hub-seg"); seg.setAttribute("role", "tablist");
+    [["despues", "Después de clase"], ["antes", "Antes de la próxima clase"]].forEach(function(o){
+      var b = hubBtn("", o[1], function(){ hubLmode = o[0]; try { localStorage.setItem("a1-lec136-lmode", o[0]); } catch (e) {} hubLesson(n); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", hubLmode === o[0] ? "true" : "false"); seg.appendChild(b);
+    });
+    root.appendChild(seg);
+    var ids = x.words.map(function(w){ return w.id; });
+    if (hubLmode === "antes"){
+      var seen = x.words.filter(function(w){ return RP.srs[w.id]; }), mis = hubMistakes(n);
+      var q = seen.slice(0, 10).map(function(w){ return { kind: "w", id: w.id }; });
+      mis.forEach(function(o){ var k = "q:" + o.q.prefix + o.o.s.id + "-" + o.i; if (RP.mq[k] && q.length < 15) q.push({ kind: "q", id: k }); });
+      var c1 = el("section", "hub-card"); c1.appendChild(el("p", "hub-k", "5 minutos"));
+      c1.appendChild(el("b", "", "Repasa L" + n + " antes de la clase " + (n + 1)));
+      c1.appendChild(el("p", "small muted", q.length ? q.length + " cards from L" + n + ": words first, then your mistakes. The class starts by revising L" + n + "." : "You haven't studied the words of L" + n + " yet: start with Después de clase."));
+      if (q.length) c1.appendChild(hubBtn("btn block", "Empezar · " + q.length + (q.length === 1 ? " tarjeta" : " tarjetas"), function(){ startCustom(q, "L" + n, { noLearn: true }); }));
+      root.appendChild(c1);
+      var fr = []; x.frases.forEach(function(f){ Array.prototype.forEach.call(f.d.querySelectorAll("dt"), function(dt){ if (fr.length < 5) fr.push(dt); }); });
+      if (fr.length){
+        var c2 = el("section", "hub-card"); c2.appendChild(el("p", "hub-k", "Frases en voz alta")); c2.appendChild(el("p", "small muted", "Listen, say it, then check the answer."));
+        fr.forEach(function(dt){
+          var es = textOf(dt, ".en, .sayb"), dd = dt.nextElementSibling, row = el("div", "hub-fr");
+          row.appendChild(sayBtn(es)); var t = el("div", "grow"); var b = el("div", "hub-frq", es); b.setAttribute("lang", "es"); t.appendChild(b);
+          if (dd){ var dl = el("details", "hub-fold sm"); var sm = el("summary"); sm.appendChild(el("span", "", "Respuesta")); dl.appendChild(sm); var a = el("p", "", textOf(dd, ".en, .sayb")); a.setAttribute("lang", "es"); dl.appendChild(a); t.appendChild(dl); }
+          row.appendChild(t); c2.appendChild(row);
+        });
+        root.appendChild(c2);
+      }
+      var c3 = el("section", "hub-card"); c3.appendChild(el("p", "hub-k", "Lo que fallaste en L" + n));
+      if (!mis.length) c3.appendChild(el("p", "small", "No mistakes saved for L" + n + "."));
+      mis.slice(0, 12).forEach(function(o){
+        var p = el("p", "hub-mis"); p.appendChild(el("span", "", o.it.q.replace(/^\?\?\s*/, "") + " "));
+        if (o.st.v){ var s = el("s", "", o.st.v); p.appendChild(s); p.appendChild(document.createTextNode(" → ")); }
+        var b = el("b", "", Array.isArray(o.it.a) ? o.it.a[0] : o.it.a); b.setAttribute("lang", "es"); p.appendChild(b); c3.appendChild(p);
+      });
+      root.appendChild(c3);
+      return;
+    }
+    var route = el("ol", "hub-route");
+    var unseen = x.words.filter(function(w){ return !RP.srs[w.id]; });
+    if (x.words.length){
+      var wk = [el("p", "small muted", unseen.length ? unseen.length + " of " + x.words.length + " not learnt yet." : "You have learnt every word of L" + n + "."), hubWordTiles(x.words, 8)];
+      var wa = el("div", "hub-acts");
+      wa.appendChild(hubBtn("btn", unseen.length ? "Aprender " + Math.min(5, unseen.length) + " palabras" : "Repasar estas palabras", function(){ startList(unseen.length ? unseen.slice(0, 5).map(function(w){ return w.id; }) : ids, "L" + n); }));
+      if (x.words.length > 8){ var all = hubBtn("btn ghost", "Ver las " + x.words.length, function(){ all.remove(); wk[1].replaceWith(hubWordTiles(x.words, 999)); }); wa.appendChild(all); }
+      wk.push(wa);
+      route.appendChild(hubStep(1, !unseen.length, "Palabras nuevas · " + x.words.length, wk));
+    }
+    if (x.reglas.length) route.appendChild(hubStep(2, false, "Reglas", x.reglas.map(function(r){ return hubFold(r.t, r.d); })));
+    if (x.sets.length){
+      var rows = [], allDone = true;
+      x.sets.forEach(function(o){
+        var r = hubSetPts(HQ, o.s), row = el("div", "hub-set"), t = el("div", "grow");
+        t.appendChild(el("b", "", (o.s.title || o.s.src).replace(/^L\d+\s*·\s*/, "")));
+        t.appendChild(el("div", "small muted", (o.s.title ? o.s.src + " · " : "") + r.n + " preguntas" + (r.done ? " · " + hubPct(r.pts / r.n) + " bien" : "")));
+        t.appendChild(hubBar(r.done / r.n)); row.appendChild(t);
+        if (r.done >= r.n){ var dn = el("div", "hub-setd"); dn.appendChild(el("span", "tag-ok", "Hecho")); dn.appendChild(hubBtn("linkbtn", "Otra vez", function(){ HQ.clear(o.s.items.map(function(it, i){ return o.s.id + "-" + i; })); hubSetRound(HQ, o); })); row.appendChild(dn); }
+        else { allDone = false; row.appendChild(hubBtn("btn sm", r.done ? "Seguir" : "Empezar", function(){ hubSetRound(HQ, o); })); }
+        rows.push(row);
+      });
+      if (x.xsets.length) rows.push(el("p", "small muted hub-xnote", "Examen: " + x.xsets.length + (x.xsets.length === 1 ? " more set" : " more sets") + " of L" + n + " wait in the block self-test."));
+      route.appendChild(hubStep(3, allDone, "Práctica · " + x.sets.length + (x.sets.length === 1 ? " ejercicio" : " ejercicios"), rows));
+    }
+    if (x.frases.length) route.appendChild(hubStep(4, false, "Frases", x.frases.map(function(f){ return hubFold(f.t, f.d); })));
+    if (x.oral.length){
+      var ok = el("ol", "oral hub-oral"); x.oral.forEach(function(li){ var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll("[id]"), function(e){ e.removeAttribute("id"); }); Array.prototype.forEach.call(c.querySelectorAll(".or-mk"), function(e){ e.remove(); }); ok.appendChild(c); });
+      route.appendChild(hubStep(5, false, "Oral · " + x.oral.length + (x.oral.length === 1 ? " pregunta" : " preguntas"), [ok]));
+    }
+    if (x.espana.length){
+      var tb = el("table", "fixes hub-es"), th = el("thead"), tr0 = el("tr"); ["On the slides", "In Spain"].forEach(function(h){ tr0.appendChild(el("th", "", h)); }); th.appendChild(tr0); tb.appendChild(th);
+      var tbd = el("tbody"); x.espana.forEach(function(tr){ var c = tr.cloneNode(true); var l = c.querySelector("td.les"); if (l) l.remove(); tbd.appendChild(c); }); tb.appendChild(tbd);
+      var sc = el("div", "scroll"); sc.appendChild(tb);
+      route.appendChild(hubStep(6, false, "España · " + x.espana.length, [sc]));
+    }
+    Array.prototype.forEach.call(route.children, function(li, i){ var s = li.querySelector(".hub-step"); if (s && !li.classList.contains("done")) s.textContent = String(i + 1); var k = li.querySelector(".hub-k"); if (k) k.textContent = (i + 1) + " · " + k.textContent; });
+    root.appendChild(route);
+  }
+
+  /* ---------- Hoy: the plan for today ---------- */
+  function hubPlan(){ var p = hubGet("a1-lec136-plan", null); if (!p || p.d !== today()) p = { d: today() }; return p; }
+  function hubRing(v, max){
+    var r = 30, c = 2 * Math.PI * r, p = Math.min(1, v / max);
+    var s = el("span", "hub-ring");
+    s.innerHTML = '<svg viewBox="0 0 76 76" width="76" height="76" role="img" aria-label="' + v + ' de ' + max + ' respuestas hoy"><circle class="tr" cx="38" cy="38" r="' + r + '"/><circle class="fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle">' + v + "<\/text><\/svg>";
+    return s;
+  }
+  function hubOralOne(n){
+    var x = hubLec(n), list = x && x.oral.length ? x.oral : [], li = list.length ? list[Math.floor(Date.now() / 864e5) % list.length] : null;
+    if (!li) return null;
+    var qn = li.querySelector("summary .q"), an = li.querySelector("p.a");
+    return { q: textOf(qn, ".sayb, .or-mk"), a: an ? an.textContent : "" };
+  }
+  function hubOralSheet(o, done){
+    var fr = hubFrame("Oral · 1 pregunta", function(){ hubRefresh(); });
+    fr.prog(0, "Oral");
+    fr.body.appendChild(el("p", "hx-k", "Oral · di la respuesta en voz alta"));
+    var row = el("div", "hub-fr"); row.appendChild(sayBtn(o.q)); var qq = el("p", "hx-q", o.q); qq.setAttribute("lang", "es"); row.appendChild(qq); fr.body.appendChild(row);
+    fr.body.appendChild(el("p", "small muted", "Answer out loud in a full sentence, then open the model answer."));
+    var d = el("details", "hub-fold"), s = el("summary"); s.appendChild(el("span", "", "Ver la respuesta modelo")); d.appendChild(s); var a = el("p", "", o.a); a.setAttribute("lang", "es"); d.appendChild(a); fr.body.appendChild(d);
+    fr.foot.appendChild(hubBtn("btn block", "Hecho", function(){ done(); rpDay(); rpSave(); fr.close(); }));
+  }
+  function hubHoy(){
+    var pane = document.getElementById("t-resumen"); if (!pane) return;
+    var old = document.getElementById("hoy"); if (old) old.remove();
+    var box = document.getElementById("hoy2");
+    if (!box){ box = el("div", "hub-hoy"); box.id = "hoy2"; pane.insertBefore(box, pane.firstChild); }
+    box.textContent = "";
+    /* the old lecture list lives on in Lecciones */
+    var ol = pane.querySelector("ol.lectures"); if (ol){ ol.hidden = true; var h2 = ol.previousElementSibling; while (h2 && h2.tagName !== "H2") h2 = h2.previousElementSibling; if (h2) h2.hidden = true; }
+    var I = hubIdx(), cur = I.newL, x = hubLec(cur), plan = hubPlan();
+    var d = new Date(), si = streakInfo();
+    var hd = el("div", "hub-hd hub-row");
+    var t = el("div", "grow"); t.appendChild(el("p", "hub-sub", d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))); t.appendChild(el("h2", "hub-h1", "¡Hola!")); hd.appendChild(t);
+    var sk = el("span", "hub-streak" + (si.today ? " on" : "")); sk.innerHTML = hubSvg("flame", 16); sk.appendChild(document.createTextNode(si.n ? si.n + (si.n === 1 ? " día" : " días") : "Empieza hoy")); sk.title = si.today ? "Today already counts." : "Study today to keep it going."; hd.appendChild(sk);
+    box.appendChild(hd);
+    var sf = hubBtn("hub-sfield", "Buscar palabra, regla o frase", function(){ if (window.__a1search) window.__a1search.open(); }, "search"); box.appendChild(sf);
+
+    var c = counts(), due = c.dueW + c.dueQ, ans = RP.days[today()] || 0;
+    var card = el("section", "hub-card hub-plan"); card.setAttribute("aria-label", "Tu plan de hoy");
+    var goal = el("div", "hub-goal"); goal.appendChild(hubRing(ans, 15));
+    var gt = el("div"); gt.appendChild(el("p", "hub-k", "Meta de hoy")); gt.appendChild(el("b", "", ans >= 15 ? "¡Meta cumplida!" : (15 - ans) + " respuestas más"));
+    gt.appendChild(el("p", "small muted", "15 answers a day keep the streak.")); gt.appendChild(hubBtn("linkbtn", "Ver mi progreso", function(){ show("progreso", true); window.scrollTo(0, 0); }));
+    goal.appendChild(gt); card.appendChild(goal);
+    card.appendChild(el("p", "hub-k hub-pk", "Tu plan de hoy"));
+    var steps = [];
+    steps.push({ k: "r", t: "Repaso", d: due ? due + (due === 1 ? " tarjeta" : " tarjetas") + " · unos " + Math.max(1, Math.round(due * 12 / 60)) + " min" : "Nothing due right now", done: !due, go: function(){ startReviews(); } });
+    if (x){
+      var un = x.words.filter(function(w){ return !RP.srs[w.id]; });
+      if (plan.w && plan.w.length){
+        var left = plan.w.filter(function(id){ return !RP.srs[id]; });
+        steps.push({ k: "w", t: "L" + cur + " · Palabras nuevas", d: left.length ? left.length + " palabras · " + x.title : "Hecho · " + plan.w.length + " palabras", done: !left.length, go: function(){ startList(left, "L" + cur); } });
+      } else if (un.length){
+        var pick = un.slice(0, 5).map(function(w){ return w.id; });
+        steps.push({ k: "w", t: "L" + cur + " · Palabras nuevas", d: pick.length + " palabras · " + x.title, done: false, go: function(){ var p = hubPlan(); p.w = pick; hubPut("a1-lec136-plan", p); startList(pick, "L" + cur); } });
+      } else {
+        var nx = hubTodo(HQ, x.sets, 10);
+        steps.push({ k: "p", t: "L" + cur + " · Práctica", d: nx.length ? nx.length + " preguntas · " + x.title : "Hecho", done: !nx.length, go: function(){ var o = x.sets.filter(function(o){ return hubSetPts(HQ, o.s).done < o.s.items.length; })[0]; if (o) hubSetRound(HQ, o); } });
+      }
+      var oq = hubOralOne(cur);
+      if (oq) steps.push({ k: "o", t: "Oral · 1 pregunta", d: oq.q, done: !!plan.o, go: function(){ hubOralSheet(oq, function(){ var p = hubPlan(); p.o = 1; hubPut("a1-lec136-plan", p); }); } });
+    }
+    var curStep = steps.filter(function(s){ return !s.done; })[0];
+    var pl = el("ol", "hub-plan-l");
+    steps.forEach(function(s, i){
+      var li = el("li", s.done ? "done" : s === curStep ? "cur" : "");
+      var st = el("span", "hub-step"); st.innerHTML = s.done ? hubSvg("check", 16) : String(i + 1); li.appendChild(st);
+      var mid = el("div", "grow"); mid.appendChild(el("b", "", s.t)); mid.appendChild(el("span", "small muted", s.d)); li.appendChild(mid);
+      if (s.done) li.appendChild(el("span", "tag-ok", "Hecho"));
+      else { var b = hubBtn("hub-go", "Empezar", s.go); b.setAttribute("aria-label", "Empezar: " + s.t); li.appendChild(b); }
+      pl.appendChild(li);
+    });
+    card.appendChild(pl);
+    if (curStep) card.appendChild(hubBtn("btn block hub-cont", "Continuar · " + curStep.t, curStep.go));
+    else card.appendChild(el("p", "rp-stamp hub-alldone", "¡Todo hecho!"));
+    box.appendChild(card);
+
+    var b = hubBlk(cur), r = BLK[b];
+    var sc = el("section", "hub-card"); sc.setAttribute("aria-label", "Clase actual");
+    var sr = el("div", "hub-row"); sr.appendChild(el("p", "hub-k grow", "Clase actual · Lecciones " + BNAME[b])); sr.appendChild(hubBtn("linkbtn", "Ver todas", function(){ hubLx = 0; show("lecciones", true); window.scrollTo(0, 0); })); sc.appendChild(sr);
+    var strip = el("div", "hub-strip");
+    for (var n = r[0]; n <= r[1]; n++){
+      (function(n){
+        var ex = hubLec(n), m = ex ? hubMastery(n) : -1;
+        var it = el(ex ? "button" : "div", "hub-lt" + (n === cur ? " cur" : "") + (ex ? "" : " next"));
+        if (ex){ it.type = "button"; it.setAttribute("aria-label", "L" + n + ": " + ex.title + ", " + hubPct(m)); it.addEventListener("click", function(){ hubLx = n; show("lecciones", true); window.scrollTo(0, 0); }); }
+        else it.setAttribute("aria-label", "L" + n + ": próxima clase");
+        it.appendChild(el("b", "", String(n))); it.appendChild(hubBar(Math.max(0, m)));
+        if (n === I.newL) it.appendChild(el("span", "nw", "Nueva"));
+        strip.appendChild(it);
+      })(n);
+    }
+    sc.appendChild(strip); box.appendChild(sc);
+
+    var rd = hubBlockReady(b), ec = el("section", "hub-card hub-exam");
+    var et = el("div", "grow"); et.appendChild(el("p", "hub-k", "Examen del bloque " + BNAME[b])); et.appendChild(el("b", "", "Simulacro · 20 puntos · 15 min")); et.appendChild(el("p", "small muted", "Written and spoken, like the real one."));
+    ec.appendChild(et);
+    var ev = el("div", "hub-ready"); ev.appendChild(el("span", "hub-big", hubPct(rd))); ev.appendChild(el("span", "small muted", "listo")); ec.appendChild(ev);
+    box.appendChild(ec);
+    box.appendChild(el("p", "small muted hub-rnote2", "Listo: words of the block you know, Práctica right and your last Simulacro."));
+    box.appendChild(hubBtn("btn ghost block", "Hacer un simulacro", function(){ hubSim(b); }, "exam"));
+  }
+
+  /* ---------- Practicar: one place for every kind of practice ---------- */
+  function hubTopics(){   /* Práctica topics with enough answers, weakest first */
+    var out = [];
+    PRACTICE.forEach(function(g){
+      if (!inRange(g.range)) return;
+      var a = 0, n = 0, d = 0; g.sets.forEach(function(s){ var r = hubSetPts(HQ, s); a += r.pts; d += r.done; n += r.n; });
+      if (d >= 3) out.push({ g: g, acc: a / d, done: d, n: n });
+    });
+    return out.sort(function(x, y){ return x.acc - y.acc; });
+  }
+  function hubTopicRow(t){
+    var row = el("div", "hub-tl"), m = el("div", "grow");
+    m.appendChild(el("b", "", t.g.title)); var r = el("div", "hub-row"); r.appendChild(hubBar(t.acc, "grow " + (t.acc < .65 ? "bad" : t.acc < .8 ? "mid" : "good"))); r.appendChild(el("span", "mono small", hubPct(t.acc))); m.appendChild(r);
+    row.appendChild(m); row.appendChild(hubBtn("btn sm ghost", "Practicar", function(){ hubGroupRound(HQ, t.g); })); return row;
+  }
+  function hubPracticar(){
+    var root = document.getElementById("px"); if (!root) return;
+    root.textContent = "";
+    var hd = el("div", "hub-hd"); hd.appendChild(el("p", "hub-sub", "Elige cómo")); hd.appendChild(el("h2", "hub-h1", "Practicar")); root.appendChild(hd);
+    var I = hubIdx(), b = hubBlk(I.newL), nm = Object.keys(RP.mq).length;
+    var g = el("div", "hub-modes");
+    function mode(ico, t, s, fn, cls){ var m = el("button", "hub-mode" + (cls ? " " + cls : "")); m.type = "button"; m.innerHTML = hubSvg(ico, 28); var tx = el("div"); tx.appendChild(el("b", "", t)); tx.appendChild(el("span", "small muted", s)); m.appendChild(tx); m.addEventListener("click", fn); g.appendChild(m); return m; }
+    mode("exam", "Simulacro de examen", "Bloque " + BNAME[b] + " · 20 puntos · 15 min", function(){ hubSim(b); }, "wide");
+    mode("redo", "Fallos · " + nm, "Your mistakes from Práctica and Examen", function(){
+      var q = Object.keys(RP.mq).sort(function(a, c){ return ((RP.srs[a] || {}).d || 0) - ((RP.srs[c] || {}).d || 0); }).slice(0, 25).map(function(id){ return { kind: "q", id: id }; });
+      startCustom(q, "Fallos", { noLearn: true, empty: "No mistakes saved. ¡Muy bien!" });
+    }, nm ? "hot" : "");
+    mode("bolt", "Práctica rápida", "10 questions, mixed", function(){ show("repaso", true); rpQuick(); });
+    mode("list", "Por lección", "L" + BLK[b][0] + " … L" + I.top, function(){ hubLx = 0; show("lecciones", true); window.scrollTo(0, 0); });
+    mode("topic", "Por tema", "Every Práctica topic", function(){ show("practica", true); window.scrollTo(0, 0); });
+    mode("ear", "Escuchar", "Listen to words you know", function(){
+      if (!TTS){ toast("No voice in this browser: try Chrome or Edge."); return; }
+      var ws = WORDS.filter(function(w){ return RP.srs[w.id] && wInRange(w); });
+      for (var i = ws.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = ws[i]; ws[i] = ws[j]; ws[j] = t; }
+      startCustom(ws.slice(0, 10).map(function(w){ return { kind: "w", id: w.id }; }), "Escuchar", { noLearn: true, force: "listen", empty: "Learn some words first: they come back here to listen to." });
+    });
+    mode("mic", "Hablar · Oral", "Questions out loud", function(){ show("oral", true); window.scrollTo(0, 0); });
+    root.appendChild(g);
+    var tp = hubTopics(), sec = el("section", "hub-card");
+    sec.appendChild(el("p", "hub-k", "Temas que necesitan práctica"));
+    if (!tp.length) sec.appendChild(el("p", "small muted", "Answer some Práctica first: your weakest topics show here."));
+    tp.slice(0, 6).forEach(function(t){ sec.appendChild(hubTopicRow(t)); });
+    root.appendChild(sec);
+  }
+
+  /* ---------- Simulacro de examen: 15 minutes, 10 written (marked) + 5 oral (self-rated) ---------- */
+  function hubSim(b){
+    var blk = b, fr, i = 0, secs = 15 * 60, tick = null, W = [], O = [], ans = [];
+    function pick(){
+      var sets = []; EXAM.forEach(function(g){ if (g.range !== blk) return; g.sets.forEach(function(s){ var ok = s.items.map(function(it, k){ return k; }).filter(function(k){ var it = s.items[k]; return it.t === "mc" || it.t === "type"; }); if (ok.length) sets.push({ g: g, s: s, ok: ok }); }); });
+      for (var a = sets.length - 1; a > 0; a--){ var j = Math.floor(Math.random() * (a + 1)), t = sets[a]; sets[a] = sets[j]; sets[j] = t; }
+      W = []; var round = 0;
+      while (W.length < 10 && sets.length && round < 5){ sets.forEach(function(o){ if (W.length < 10 && o.ok.length){ var k = o.ok.splice(Math.floor(Math.random() * o.ok.length), 1)[0]; W.push({ part: "w", g: o.g, s: o.s, it: o.s.items[k], pts: 1 }); } }); round++; }
+      var ors = orItems().filter(function(x){ return x.r === blk; });
+      for (var c = ors.length - 1; c > 0; c--){ var j2 = Math.floor(Math.random() * (c + 1)), t2 = ors[c]; ors[c] = ors[j2]; ors[j2] = t2; }
+      O = ors.slice(0, 5).map(function(x){ var h = x.li.closest("ol.oral"), hh = h && h.previousElementSibling, m = hh && /^L(\d+)/.exec(hh.textContent.trim()); return { part: "o", q: x.qt, a: x.a.textContent, n: m ? +m[1] : 0, pts: 2 }; });
+    }
+    function lecOf(item){ if (item.part === "o") return item.n; var l = hubL(item.s.src); return l.length ? l[0] : 0; }
+    function intro(){
+      fr = hubFrame("Simulacro de examen", function(){ clearInterval(tick); hubRefresh(); });
+      var tm = el("span", "hx-timer mono", "15:00"); fr.extra.appendChild(tm); fr.tm = tm;
+      fr.prog(0, "");
+      fr.body.appendChild(el("p", "hx-k", "Simulacro de examen"));
+      var seg = el("div", "hub-seg"); ["a", "b", "c", "d"].forEach(function(k){ if (!EXAM.some(function(g){ return g.range === k; })) return; var bt = hubBtn("", BNAME[k], function(){ blk = k; fr.close(); hubSim(k); }); bt.setAttribute("aria-selected", k === blk ? "true" : "false"); seg.appendChild(bt); });
+      fr.body.appendChild(seg);
+      fr.body.appendChild(el("p", "hx-q", "Lecciones " + BNAME[blk]));
+      var tb = el("table", "hub-tbl"), tby = el("tbody");
+      [["Parte escrita", "10 puntos", "10 preguntas"], ["Parte oral", "10 puntos", "5 preguntas"], ["Tiempo", "15 min", ""]].forEach(function(r){ var tr = el("tr"); r.forEach(function(c, k){ var td = el("td", k ? "" : "b", c); tr.appendChild(td); }); tby.appendChild(tr); });
+      tb.appendChild(tby); fr.body.appendChild(tb);
+      fr.body.appendChild(el("p", "small muted", "Like the real exam: no feedback until the end. Written answers are marked (a missing accent or article scores half). In the oral part the question is read aloud: answer out loud in a full sentence, then rate yourself against the model answer."));
+      fr.foot.appendChild(hubBtn("btn block", "Empezar el simulacro", function(){ pick(); if (!W.length){ toast("No Examen questions for this block yet."); return; } tick = setInterval(function(){ secs--; tm.textContent = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0"); tm.classList.toggle("low", secs < 120); if (secs <= 0){ clearInterval(tick); end(); } }, 1000); draw(); }));
+    }
+    function draw(){
+      var all = W.concat(O); if (i >= all.length) return end();
+      var it = all[i]; fr.clear(); fr.prog(i / all.length, it.part === "w" ? "Parte escrita" : "Parte oral");
+      fr.body.appendChild(el("p", "hx-k", "Pregunta " + (i + 1) + " de " + all.length + " · " + (it.part === "w" ? "escrita · 1 punto" : "oral · 2 puntos")));
+      if (it.part === "w"){
+        if (it.s.intro) fr.body.appendChild(el("p", "small hx-intro", it.s.intro));
+        if (it.it.img && IMG[it.it.img]) fr.body.appendChild(picture(it.it.img, "qimg", "Picture for this question"));
+        var qq = el("p", "hx-q"); qq.setAttribute("lang", "es"); fr.body.appendChild(qq);
+        var nb = it.it.t === "type" ? (it.it.q.match(/___/g) || []).length : 0, inputs = [], chosen = null, last = null;
+        var next = hubBtn("btn block", i + 1 < all.length ? "Siguiente" : "Terminar", function(){
+          var v;
+          if (it.it.t === "mc") v = chosen;
+          else v = inputs.map(function(x){ return x.value.trim(); }).join(", ");
+          var g = it.it.t === "mc" ? (v === it.it.a ? "ok" : "bad") : (v.replace(/[,\s]/g, "") ? (grade(it.it, v) || { s: "bad" }).s : "bad");
+          ans.push({ item: it, v: v || "", s: g, p: g === "ok" ? 1 : g === "almost" ? .5 : 0 }); i++; draw();
+        });
+        if (nb > 1){ qq.classList.add("gapq"); inputs = gapBoxes(qq, it.it.q, "sim"); }
+        else {
+          qq.textContent = it.it.q;
+          if (it.it.t === "type"){ var inp = el("input", "hx-in"); inp.type = "text"; inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.setAttribute("lang", "es"); inp.setAttribute("aria-label", "Tu respuesta"); inputs = [inp]; fr.body.appendChild(inp); }
+        }
+        if (it.it.t === "mc"){
+          var op = el("div", "hx-opts"); op.setAttribute("role", "radiogroup");
+          it.it.o.forEach(function(o, k){ var bo = el("button", "opt"); bo.type = "button"; bo.setAttribute("role", "radio"); bo.setAttribute("aria-checked", "false"); bo.appendChild(el("span", "hx-n", String(k + 1))); var sp = el("span", "", o); sp.setAttribute("lang", "es"); bo.appendChild(sp);
+            bo.addEventListener("click", function(){ chosen = o; Array.prototype.forEach.call(op.children, function(c){ c.classList.remove("sel"); c.setAttribute("aria-checked", "false"); }); bo.classList.add("sel"); bo.setAttribute("aria-checked", "true"); });
+            op.appendChild(bo); });
+          fr.body.appendChild(op);
+        } else {
+          inputs.forEach(function(x, k){ x.addEventListener("focus", function(){ last = x; }); x.addEventListener("keydown", function(e){ if (e.key !== "Enter") return; e.preventDefault(); var nx = inputs[k + 1]; if (nx && !nx.value) nx.focus(); else next.click(); }); });
+          fr.body.appendChild(hubKeys(function(){ return last || inputs[0]; }));
+          setTimeout(function(){ try { inputs[0].focus({ preventScroll: true }); } catch (e) {} }, 40);
+        }
+        fr.foot.appendChild(el("p", "small muted hx-nofb", "No feedback until the end, like in the exam."));
+        fr.foot.appendChild(next);
+      } else {
+        var row = el("div", "hub-fr"); row.appendChild(sayBtn(it.q)); var q2 = el("p", "hx-q", it.q); q2.setAttribute("lang", "es"); row.appendChild(q2); fr.body.appendChild(row);
+        fr.body.appendChild(el("p", "small muted", "Answer out loud in a full sentence, then open the model answer."));
+        var md = el("details", "hub-fold"), sm = el("summary"); sm.appendChild(el("span", "", "Ver la respuesta modelo")); md.appendChild(sm); var ma = el("p", "", it.a); ma.setAttribute("lang", "es"); md.appendChild(ma); fr.body.appendChild(md);
+        if (TTS) setTimeout(function(){ if (fr.ov.isConnected) say(it.q); }, 300);
+        fr.foot.appendChild(el("p", "small hx-rate-q", "¿Cómo te ha salido?"));
+        var gr = el("div", "hx-rate");
+        [[0, "Mal"], [1, "Regular"], [2, "Bien"]].forEach(function(o){ var bt = hubBtn("btn" + (o[0] === 2 ? "" : " ghost"), o[1] + " · " + o[0], function(){ ans.push({ item: it, v: "", s: o[0] === 2 ? "ok" : o[0] ? "almost" : "bad", p: o[0] }); i++; draw(); }); gr.appendChild(bt); });
+        fr.foot.appendChild(gr);
+      }
+    }
+    function end(){
+      clearInterval(tick); fr.clear(); fr.prog(1, "");
+      var wp = 0, wm = 0, op = 0, om = 0, by = {};
+      ans.forEach(function(a){
+        if (a.item.part === "w"){ wp += a.p; wm += 1; } else { op += a.p; om += 2; }
+        var n = lecOf(a.item), k = n || "?"; if (!by[k]) by[k] = { n: n, p: 0, m: 0 }; by[k].p += a.p; by[k].m += a.item.pts;
+      });
+      W.concat(O).slice(ans.length).forEach(function(it){ if (it.part === "w") wm += 1; else om += 2; var n = lecOf(it), k = n || "?"; if (!by[k]) by[k] = { n: n, p: 0, m: 0 }; by[k].m += it.pts; });
+      var wS = wm ? 10 * wp / wm : 0, oS = om ? 10 * op / om : 0, mark = Math.round((wS + oS) * 2) / 2;
+      var hist = hubGet("a1-lec136-sim", []); hist.push({ t: Date.now(), b: blk, w: Math.round(wS * 2) / 2, o: Math.round(oS * 2) / 2, m: mark }); hubPut("a1-lec136-sim", hist.slice(-20));
+      var c = el("div", "hx-end");
+      c.appendChild(el("p", "hx-k", "Resultado · Lecciones " + BNAME[blk]));
+      c.appendChild(el("p", "hx-score", String(mark).replace(".", ",") + " / 20"));
+      c.appendChild(el("p", "small muted", "Escrita " + String(Math.round(wS * 2) / 2).replace(".", ",") + " / 10 · Oral " + String(Math.round(oS * 2) / 2).replace(".", ",") + " / 10" + (secs <= 0 ? " · time ran out" : "")));
+      c.appendChild(el("p", "hx-k hx-left", "Por lecciones"));
+      Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b2){ return a.p / a.m - b2.p / b2.m; }).forEach(function(r){
+        var v = r.m ? r.p / r.m : 0, row = el("div", "hub-tl"), m = el("div", "grow"), lx = r.n && hubLec(r.n);
+        var tt = el("div", "hub-tlt"); tt.appendChild(el("b", "", r.n ? "L" + r.n : "Otras")); if (lx) tt.appendChild(el("span", "", " · " + lx.title)); m.appendChild(tt);
+        var rr = el("div", "hub-row"); rr.appendChild(hubBar(v, "grow " + (v < .5 ? "bad" : v < .8 ? "mid" : "good"))); rr.appendChild(el("span", "mono small", hubPct(v))); m.appendChild(rr); row.appendChild(m);
+        if (lx && v < .8) row.appendChild(hubBtn("btn sm ghost", "Repasar", function(){ fr.close(); hubLx = r.n; hubLmode = "despues"; show("lecciones", true); window.scrollTo(0, 0); }));
+        c.appendChild(row);
+      });
+      var wr = ans.filter(function(a){ return a.item.part === "w" && a.s !== "ok"; });
+      if (wr.length){
+        c.appendChild(el("p", "hx-k hx-left", "Respuestas escritas que fallaste"));
+        var ul = el("ul", "hx-miss"); wr.forEach(function(a){ var li = el("li"); li.appendChild(el("span", "", a.item.it.q + " ")); if (a.v){ li.appendChild(el("s", "", a.v)); li.appendChild(document.createTextNode(" → ")); } var bb = el("b", "", Array.isArray(a.item.it.a) ? a.item.it.a[0] : a.item.it.a); bb.setAttribute("lang", "es"); li.appendChild(bb); ul.appendChild(li); }); c.appendChild(ul);
+      }
+      fr.body.appendChild(c);
+      fr.foot.appendChild(hubBtn("btn block", "Volver", function(){ fr.close(); }));
+    }
+    intro();
+  }
+
+  /* ---------- Progreso ---------- */
+  function hubProgreso(){
+    var root = document.getElementById("gx"); if (!root) return;
+    root.textContent = "";
+    var hd = el("div", "hub-hd"); hd.appendChild(el("p", "hub-sub", "Tu español")); hd.appendChild(el("h2", "hub-h1", "Progreso")); root.appendChild(hd);
+    var known = WORDS.filter(function(w){ return level(w.id) >= 2; }).length, wk = 0;
+    for (var k = 0; k < 7; k++) wk += RP.days[dstr(Date.now() - k * DAY)] || 0;
+    var st = el("div", "hub-stats");
+    [[known, "palabras sabidas"], [wk, "respuestas esta semana"], [streakInfo().n, "días seguidos"]].forEach(function(x){ var s = el("div", "hub-stat"); s.appendChild(el("b", "", String(x[0]))); s.appendChild(el("span", "", x[1])); st.appendChild(s); });
+    root.appendChild(st);
+    var c0 = el("section", "hub-card"); c0.appendChild(el("p", "hub-k", "Últimos 14 días")); c0.appendChild(dayStrip()); c0.appendChild(el("p", "small muted", "Darker: more answers that day. Dashed: a day off that kept your streak (one a week is allowed).")); root.appendChild(c0);
+    var I = hubIdx(), c1 = el("section", "hub-card"); c1.appendChild(el("p", "hub-k", "Mapa de lecciones"));
+    var heat = el("div", "hub-heat"); heat.setAttribute("role", "list");
+    for (var n = 1; n <= 48; n++){
+      (function(n){
+        var x = hubLec(n), m = x ? hubMastery(n) : -1, s = el(x ? "button" : "span", "hub-hc" + (x ? "" : " next"), String(n));
+        s.setAttribute("role", "listitem");
+        if (x){ s.type = "button"; s.style.setProperty("--m", m.toFixed(2)); if (m >= .88) s.classList.add("top"); s.setAttribute("aria-label", "L" + n + ": " + x.title + ", " + hubPct(m)); s.title = "L" + n + " · " + hubPct(m); s.addEventListener("click", function(){ hubLx = n; show("lecciones", true); window.scrollTo(0, 0); }); }
+        else s.setAttribute("aria-label", "L" + n + ": próxima");
+        heat.appendChild(s);
+      })(n);
+    }
+    c1.appendChild(heat);
+    c1.appendChild(el("p", "small muted", "Each square: words known (3 days or more) and Práctica right for that lecture. Dashed: lectures still to come. Tap one to open it."));
+    root.appendChild(c1);
+    var due = [], now = Date.now(), t0 = new Date(); t0.setHours(24, 0, 0, 0);
+    for (var d = 0; d < 7; d++) due.push(0);
+    Object.keys(RP.srs).forEach(function(id){ var s = RP.srs[id]; if (id.indexOf("q:") === 0 && !RP.mq[id]) return; if (id.indexOf("q:") !== 0 && !WBY[id]) return; var k2 = s.d <= t0.getTime() ? 0 : Math.ceil((s.d - t0.getTime()) / DAY); if (k2 < 7) due[k2]++; });
+    var mx = Math.max(5, Math.max.apply(null, due)), Wd = 330, H = 120, bw = 30, gap = (Wd - 7 * bw) / 6, days = ["L", "M", "X", "J", "V", "S", "D"], svg = "";
+    due.forEach(function(v, k3){ var bh = Math.round((H - 34) * v / mx), x0 = Math.round(k3 * (bw + gap)); var wd = days[(new Date(now + k3 * DAY).getDay() + 6) % 7];
+      svg += '<rect x="' + x0 + '" y="' + (H - 18 - bh) + '" width="' + bw + '" height="' + Math.max(bh, 1) + '" rx="4" class="' + (k3 ? "b" : "b0") + '"/><text class="v" x="' + (x0 + bw / 2) + '" y="' + (H - 22 - bh) + '" text-anchor="middle">' + v + '<\/text><text x="' + (x0 + bw / 2) + '" y="' + (H - 3) + '" text-anchor="middle">' + (k3 ? wd : "hoy") + "<\/text>"; });
+    var c2 = el("section", "hub-card"); c2.appendChild(el("p", "hub-k", "Tarjetas · próximos 7 días"));
+    var ch = el("div"); ch.innerHTML = '<svg class="hub-chart" viewBox="0 0 ' + Wd + " " + H + '" width="100%" role="img" aria-label="Cards due in the next 7 days: ' + due.join(", ") + '">' + svg + "<\/svg>"; c2.appendChild(ch); root.appendChild(c2);
+    var c3 = el("section", "hub-card"); c3.appendChild(el("p", "hub-k", "Puntos débiles"));
+    var tp = hubTopics(); if (!tp.length) c3.appendChild(el("p", "small muted", "Answer some Práctica first: your weakest topics show here.")); tp.slice(0, 3).forEach(function(t){ c3.appendChild(hubTopicRow(t)); }); root.appendChild(c3);
+    var c4 = el("section", "hub-card"); c4.appendChild(el("p", "hub-k", "Por bloque"));
+    [["a", "Lecciones 1–12"], ["b", "Lecciones 13–24"], ["c", "Lecciones 25–36"], ["d", "Lecciones 37–48"]].filter(function(bk){ return PRACTICE.some(function(g){ return g.range === bk[0]; }); }).forEach(function(bk){
+      var w = appWordStats(bk[0]), p = appQuizStats(PRACTICE, "a1-lec124-prac-v1", bk[0]), x = appQuizStats(EXAM, "a1-lec124-exam-v1", bk[0]);
+      var blk = el("div", "hoy-blk"); blk.appendChild(el("p", "hoy-bt", bk[1]));
+      blk.appendChild(appBar("Palabras", w.known, w.n, "")); blk.appendChild(appBar("Práctica", p.done, p.n, p.done ? p.acc + " %" : "")); blk.appendChild(appBar("Examen", x.done, x.n, x.done ? x.acc + " %" : ""));
+      c4.appendChild(blk);
+    });
+    c4.appendChild(el("p", "small muted", "Palabras: words you remembered for 3 days or more in Repaso. Práctica and Examen: questions answered, and the share right."));
+    root.appendChild(c4);
+    var sims = hubGet("a1-lec136-sim", []);
+    if (sims.length){
+      var c5 = el("section", "hub-card"); c5.appendChild(el("p", "hub-k", "Simulacros"));
+      sims.slice(-5).reverse().forEach(function(r){ var p = el("p", "hub-simr"); p.appendChild(el("b", "", String(r.m).replace(".", ",") + " / 20")); p.appendChild(el("span", "small muted", " · Lecciones " + BNAME[r.b] + " · " + new Date(r.t).toLocaleDateString("es-ES", { day: "numeric", month: "short" }))); c5.appendChild(p); });
+      root.appendChild(c5);
+    }
+  }
+
+  /* ---------- the block shown in Estudiar and Practicar is never hidden ---------- */
+  function hubRangeNote(name){
+    var pane = document.getElementById("t-" + name); if (!pane) return;
+    var old = pane.querySelector(":scope > .hub-rnote"); if (old) old.remove();
+    var g = APP_GROUP[name]; if ((g !== "estudiar" && g !== "practicar") || name === "practicar" || RANGE === "all") return;
+    var n = el("div", "hub-rnote"); n.appendChild(el("span", "", "Lecciones " + BNAME[RANGE]));
+    n.appendChild(hubBtn("linkbtn", "Ver todas", function(){ setRange("all"); hubRangeNote(name); }));
+    n.appendChild(hubBtn("linkbtn", "Cambiar", function(){ hubLx = 0; show("lecciones", true); window.scrollTo(0, 0); }));
+    pane.insertBefore(n, pane.firstChild);
+  }
+  var hubCur = "";
+  function hubShow(name){
+    if (!HQ) return;          /* app136.js shows the first tab before this file has run; the call at the end catches up */
+    hubCur = name;
+    if (name === "resumen") hubHoy();
+    else if (name === "lecciones") hubLecciones();
+    else if (name === "practicar") hubPracticar();
+    else if (name === "progreso") hubProgreso();
+    hubRangeNote(name);
+  }
+  function hubRefresh(){ if (hubCur) hubShow(hubCur); }
+  if (hubRangeBox){ hubRangeBox.addEventListener("click", function(e){ if (e.target.closest("[data-set-range]")) setTimeout(function(){ if (hubCur === "lecciones"){ hubLx = 0; hubLecciones(); } }, 0); }); }
+  window.__a1.hub = { round: function(gid){ var g = PRACTICE.filter(function(x){ return x.id === gid; })[0]; if (g) hubGroupRound(HQ, g); }, lesson: function(n){ hubLx = n; show("lecciones", true); }, sim: hubSim, idx: hubIdx };
+  hubShow(document.documentElement.getAttribute("data-cur") || "resumen");
 
 })();
 
