@@ -1,8 +1,9 @@
-/* Español A1: works offline after the first visit. The page is fetched fresh when online (updates arrive at once);
-   pictures are kept once seen. Version names change with each build, so old copies are cleared. */
-var PAGE = "a1-page-c83bea6134", PICS = "a1-pics-c59b426b97";
+/* Español A1: works offline after the first visit. The page opens at once from the saved copy and is
+   updated in the background (an update shows on the next open); pictures are kept once seen.
+   Version names change with each build, so old copies are cleared. */
+var PAGE = "a1-page-8a1f6c3568", PICS = "a1-pics-c59b426b97";
 self.addEventListener("install", function(e){
-  e.waitUntil(caches.open(PAGE).then(function(c){ return c.addAll(["./", "manifest.webmanifest", "icons/icon-192.png"]); }).then(function(){ return self.skipWaiting(); }));
+  e.waitUntil(caches.open(PAGE).then(function(c){ return c.addAll(["./", "manifest.webmanifest", "icons/icon-192.png"].map(function(x){ return new Request(x, { cache: "reload" }); })); }).then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function(e){
   e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf("a1-") === 0 && k !== PAGE && k !== PICS; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); }));
@@ -11,8 +12,12 @@ self.addEventListener("fetch", function(e){
   var r = e.request; if (r.method !== "GET") return;
   var u = new URL(r.url); if (u.origin !== location.origin) return;
   if (r.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname)){
-    e.respondWith(fetch(r).then(function(res){ if (res.ok){ var c = res.clone(); caches.open(PAGE).then(function(k){ k.put("./", c); }); } return res; })
-      .catch(function(){ return caches.match("./"); }));
+    var net = fetch(new Request(r.url, { cache: "no-cache", credentials: "same-origin" })).then(function(res){
+      if (!res.ok) return res;
+      var c = res.clone(); return caches.open(PAGE).then(function(k){ return k.put("./", c); }).then(function(){ return res; });
+    });
+    e.waitUntil(net.catch(function(){}));
+    e.respondWith(caches.open(PAGE).then(function(k){ return k.match("./"); }).then(function(hit){ return hit || net.catch(function(){ return caches.match("./"); }); }));
     return;
   }
   var pic = u.pathname.indexOf("/img/") >= 0;
