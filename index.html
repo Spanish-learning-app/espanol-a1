@@ -554,6 +554,27 @@ svg.ico{flex:none;vertical-align:-.22em}
 .rp-mute{min-width:44px;padding-left:10px;padding-right:10px}
 .rp-run{display:inline-flex;align-items:center;gap:3px}
 .rp-run svg.ico{width:16px;height:16px}
+/* R2: learn, then test */
+.rp-card.rp-learn{border-color:var(--blue)}
+.rp-newtag{display:inline-block;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:1px 8px;font-weight:700;letter-spacing:.04em}
+.rp-ctl>.rp-slow{grid-column:1 / -1}
+.rp-mc.rp-picopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-lopt{display:flex;align-items:center;gap:10px;text-align:left;min-height:var(--tap-sm,44px);font-weight:600}
+.rp-lopt .rp-lk{font:600 .75rem var(--f-mono);color:var(--muted);border:1px solid var(--line-strong,var(--line));border-radius:6px;padding:1px 6px;flex:none}
+.rp-picopts .rp-lopt{padding:6px;justify-content:center;aspect-ratio:1/1;min-height:0}
+.rp-picopts .rp-lopt img{width:100%;height:100%;object-fit:contain;border-radius:8px;background:#fff}
+.rp-lopt.right{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.rp-lopt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.rp-lopt:disabled{opacity:1}
+.rp-lw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}
+.rp-lwt{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);text-align:center;min-width:0}
+.rp-lwt img{width:64px;height:64px;object-fit:contain;border-radius:6px;background:#fff}
+.rp-lwt .rp-lwi{width:64px;height:64px;display:grid;place-items:center;font:800 1.6rem var(--f-display);color:var(--blue);background:var(--blue-soft);border-radius:6px}
+.rp-lwt b{font-size:.95rem;overflow-wrap:anywhere}
+.rp-lwt span:last-child{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.rp-front>.rp-mc{margin:10px 0 4px}
+.rp-front>.rp-mc{align-self:stretch;width:100%;text-align:left}
+#t-repaso:has(#rp .rp-end) > .tip,#t-repaso:has(#rp .rp-end) > .tip-open{display:none}
 
 /* ---------- wide screens (laptop app / full browser window), 26 Nov 2026 ----------
    Below 1100px nothing here applies: phone and Claude-panel views are unchanged. */
@@ -803,6 +824,11 @@ html.study #t-repaso{padding-top:12px}
 .addrp:hover{background:var(--blue-soft)}
 .vlearn{display:block;width:100%;margin:4px 0 10px;font-weight:700}
 .addrp{min-width:106px;text-align:center}
+/* R2: Examen topics open one at a time; long titles keep the + beside them */
+#t-examen .ptopic>summary{display:grid;grid-template-columns:1.1em minmax(0,1fr);column-gap:8px;row-gap:2px;align-items:baseline}
+#t-examen .ptopic>summary>*{grid-column:2;justify-self:start}
+.xsec.solo>header>h2,.xsec.solo>header>h3,.xsec.solo>header>.les,.xsec.solo>header>.sscore{display:none}
+.xsec.solo>header{justify-content:flex-end}
 
 </style>
 
@@ -2439,7 +2465,7 @@ html.study #t-repaso{padding-top:12px}
 </div>
 <div aria-label="Insert a special character" class="accents"><button type="button">á</button><button type="button">é</button><button type="button">í</button><button type="button">ó</button><button type="button">ú</button><button type="button">ñ</button><button type="button">ü</button></div>
 </div>
-<p class="lede">Four practice exams: <b>Lecciones 1–12</b> (<span class="count">106</span> questions), <b>Lecciones 13–24</b> (<span class="count">125</span>), <b>Lecciones 25–36</b> (<span class="count">270</span>) and <b>Lecciones 37–48</b> (<span class="count">633</span>), each with its own score. Use them as a self-test once you have practised a block. A missing accent or article scores half. Your answers are saved on this device only.</p>
+<p class="lede">Four practice exams: <b>Lecciones 1–12</b> (<span class="count">106</span> questions), <b>Lecciones 13–24</b> (<span class="count">125</span>), <b>Lecciones 25–36</b> (<span class="count">270</span>) and <b>Lecciones 37–48</b> (<span class="count">633</span>), each with its own score. Use them as a self-test once you have practised a block; open a topic to start. A missing accent or article scores half. Your answers are saved on this device only.</p>
 <nav aria-label="Sections" class="xnav"></nav>
 <div class="qroot"></div>
 </section>
@@ -3022,6 +3048,8 @@ html.study #t-repaso{padding-top:12px}
         gr.appendChild(gb); body.appendChild(gr);
       }
       g.sets.forEach(function(set){ drawSet(body, set, cfg.collapsible ? "h3" : "h2"); });
+      /* one set with the topic's own title: the topic line already shows the title and score */
+      if (g.sets.length === 1 && (g.sets[0].title || g.sets[0].src) === g.title){ var only = body.querySelector(".xsec"); if (only) only.classList.add("solo"); }
     }
 
     function render(){
@@ -3170,7 +3198,7 @@ html.study #t-repaso{padding-top:12px}
     if (ch){ localStorage.setItem("a1-lec124-prac-v1", JSON.stringify(P)); localStorage.setItem("a1-lec124-exam-v1", JSON.stringify(E)); }
   } catch (e) {} })();
   mount("practica", PRACTICE, "a1-lec124-prac-v1", true, { a: "Práctica · Lecciones 1–12", b: "Práctica · Lecciones 13–24", c: "Práctica · Lecciones 25–36", d: "Práctica · Lecciones 37–48" });
-  mount("examen", EXAM, "a1-lec124-exam-v1", false, { a: "Examen · Lecciones 1–12", b: "Examen · Lecciones 13–24", c: "Examen · Lecciones 25–36", d: "Examen · Lecciones 37–48" });
+  mount("examen", EXAM, "a1-lec124-exam-v1", true, {          /* R2: each exam is built when it is opened */ a: "Examen · Lecciones 1–12", b: "Examen · Lecciones 13–24", c: "Examen · Lecciones 25–36", d: "Examen · Lecciones 37–48" });
   setRange(RANGE);
 
   /* ======================================================================
@@ -3539,8 +3567,42 @@ html.study #t-repaso{padding-top:12px}
     buildToc();
   }
 
+  /* ---------- learn, then test (R2, 20 Dec 2026) ----------
+     A new word is first shown (picture, Spanish with the voice button, English, Urdu), then checked with an easy
+     question a little later: S1 S2 C1 S3 C2 S4 C3 S5 C4 C5, in groups of 5. A wrong check comes back later as a
+     normal card. Reviews come first, new words after them. */
+  var CK = ["mc", "pic", "es", "type", "pic"];
+  function hasPic(w){ return !!(w && w.img && IMG[w.img]); }
+  function near(w, n, needPic){
+    var i0 = WORDS.indexOf(w), fe = fold(clean(w.en)), fs = fold(clean(w.es)), seen = {};
+    if (needPic) seen["img:" + w.img] = 1;
+    function ok(x){ if (x === w || (needPic && (!hasPic(x) || seen["img:" + x.img]))) return false; var e = fold(clean(x.en)), sp = fold(clean(x.es)); if (!e || !sp || e === fe || sp === fs || seen[e] || seen[sp]) return false; return true; }
+    var c = WORDS.map(function(x, i){ return { x: x, d: Math.abs(i - i0) + (x.theme === w.theme ? 0 : 1e5) }; }).filter(function(o){ return ok(o.x); }).sort(function(a, b){ return a.d - b.d; }).slice(0, 8).map(function(o){ return o.x; });
+    for (var i = c.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = c[i]; c[i] = c[j]; c[j] = t; }
+    var out = [];
+    c.forEach(function(x){ if (out.length < n && ok(x)){ out.push(x); seen[fold(clean(x.en))] = 1; seen[fold(clean(x.es))] = 1; if (x.img) seen["img:" + x.img] = 1; } });
+    return out;
+  }
+  function chkOf(x, k){
+    var w = WBY[x.id], ck = CK[k % CK.length];
+    if (ck === "pic" && !(hasPic(w) && near(w, 2, true).length === 2)) ck = k % 2 ? "es" : "mc";
+    if (ck === "type" && !wordAnswers(w.es)) ck = "es";
+    return { kind: "w", id: x.id, isNew: true, step: "chk", ck: ck };
+  }
+  function learnify(q){
+    var keep = [], fresh = [];
+    q.forEach(function(x){ if (x.kind === "w" && x.isNew && !x.back && !x.step && WBY[x.id]) fresh.push(x); else keep.push(x); });
+    if (!fresh.length) return q;
+    var out = keep.slice();
+    for (var c = 0; c < fresh.length; c += 5){
+      var ch = fresh.slice(c, c + 5);
+      ch.forEach(function(x, k){ out.push({ kind: "w", id: x.id, isNew: true, step: "show" }); if (k > 0) out.push(chkOf(ch[k - 1], k - 1)); });
+      out.push(chkOf(ch[ch.length - 1], ch.length - 1));
+    }
+    return out;
+  }
   function startSession(){
-    var q = buildQueue(); if (!q.length){ rpHome(); return; }
+    var q = learnify(buildQueue()); if (!q.length){ rpHome(); return; }
     rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0 };
     appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
     var top = rpRoot.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
@@ -3555,6 +3617,7 @@ html.study #t-repaso{padding-top:12px}
     var q = due.map(function(w){ return { kind: "w", id: w.id }; })
       .concat(started.map(function(w){ return { kind: "w", id: w.id }; }), fresh.map(function(w){ return { kind: "w", id: w.id, isNew: true }; })).slice(0, 10);
     if (!q.length){ toast("Every word in " + t + " is known and none is due. ¡Muy bien!"); return; }
+    q = learnify(q);
     rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0, theme: t };
     appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
     var top = rpRoot.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
@@ -3566,6 +3629,7 @@ html.study #t-repaso{padding-top:12px}
     var q = due.map(function(id){ return { kind: "w", id: id, isNew: !!(RP.srs[id] && RP.srs[id].a) }; })
       .concat(started.map(function(id){ return { kind: "w", id: id }; }), fresh.map(function(id){ return { kind: "w", id: id, isNew: true }; })).slice(0, 20);
     if (!q.length){ toast("Every word in " + title + " is known and none is due. ¡Muy bien!"); return; }
+    q = learnify(q);
     rpSession = { q: q, i: 0, shown: false, done: 0, again: 0, total: q.length, right: 0, theme: title };
     show("repaso", true); appStudy(true); drawCard(); try { buildToc(); } catch (e) {}
     window.scrollTo(0, 0);
@@ -3774,9 +3838,10 @@ html.study #t-repaso{padding-top:12px}
     if (S0.listener){ try { S0.listener.stop(); } catch (e) {} S0.listener = null; }
     if (S0.i >= S0.q.length){ return drawDone(); }
     var card = cardOf(S0.q[S0.i]); if (!card){ S0.i++; return drawCard(); }
-    var type = forceType || pickType(card); S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false;
     var qi = S0.q[S0.i], ckey = qi.kind + ":" + qi.id;
-    if (S0.base == null){ S0.base = S0.q.length; S0.seen = {}; S0.nseen = 0; S0.fin = {}; S0.nfin = 0; S0.r1 = 0; }
+    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "type" ? "write" : "lmc") : pickType(card));
+    S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false;
+    if (S0.base == null){ var dk = {}; S0.q.forEach(function(x){ dk[x.kind + ":" + x.id] = 1; }); S0.base = Object.keys(dk).length; S0.seen = {}; S0.nseen = 0; S0.fin = {}; S0.nfin = 0; S0.r1 = 0; }
     if (!S0.seen[ckey]){ S0.seen[ckey] = 1; S0.nseen++; }
     var head = el("div", "rp-head");
     var cnt = el("span", "mono", Math.min(S0.nseen, S0.base) + " / " + S0.base); head.appendChild(cnt);
@@ -3791,8 +3856,52 @@ html.study #t-repaso{padding-top:12px}
     var ht = head.getBoundingClientRect().top;   /* keep the card in view (phone keyboard) */
     if (ht < 0 || ht > window.innerHeight * 0.3) window.scrollTo(0, Math.max(0, ht + window.scrollY - 64));
     var front = el("div", "rp-front"), back = el("div", "rp-back"); back.hidden = true;
-    var answers = null, spanishTarget = true, prompt = "";
-    if (card.kind === "w" && (type === "listen" || type === "dict")){
+    var answers = null, spanishTarget = true, prompt = "", lopts = null, lright = null;
+    if (type === "show"){
+      var ws = card.w;
+      box.classList.add("rp-learn");
+      var kk = el("p", "rp-kicker"); kk.appendChild(el("span", "rp-newtag", "Palabra nueva")); kk.appendChild(document.createTextNode(" · " + (ws.theme || "") + (ws.tag ? " · " + ws.tag : ""))); front.appendChild(kk);
+      if (hasPic(ws)) front.appendChild(picture(ws.img, "rp-img", ws.en));
+      var bw = el("p", "rp-big", ws.es); bw.setAttribute("lang", "es"); bw.appendChild(sayBtn(ws.es)); front.appendChild(bw);
+      front.appendChild(el("p", "rp-big en", ws.en));
+      if (ws.ur){ var uw = el("p", "rp-ur ur", ws.ur); uw.setAttribute("lang", "ur"); uw.setAttribute("dir", "rtl"); front.appendChild(uw); }
+      S0.speak = ws.es;
+    } else if (type === "lmc"){
+      var wm = card.w, ck = qi.ck, dis = near(wm, 2, ck === "pic");
+      box.classList.add("rp-learn");
+      front.appendChild(el("p", "rp-kicker", "Comprueba · " + (wm.theme || "") + (wm.tag ? " · " + wm.tag : "")));
+      var opt = [wm].concat(dis);
+      for (var oi = opt.length - 1; oi > 0; oi--){ var oj = Math.floor(Math.random() * (oi + 1)), ot = opt[oi]; opt[oi] = opt[oj]; opt[oj] = ot; }
+      lright = wm; lopts = el("div", "rp-mc" + (ck === "pic" ? " rp-picopts" : ""));
+      if (ck === "mc"){
+        var qm = el("p", "rp-big", wm.es); qm.setAttribute("lang", "es"); qm.appendChild(sayBtn(wm.es)); front.appendChild(qm);
+        front.appendChild(el("p", "rp-ask", "¿Qué significa?"));
+      } else if (ck === "pic"){
+        var qp = el("p", "rp-big", wm.es); qp.setAttribute("lang", "es"); qp.appendChild(sayBtn(wm.es)); front.appendChild(qp);
+        front.appendChild(el("p", "rp-ask", "¿Cuál es la foto?"));
+      } else {
+        if (hasPic(wm)) front.appendChild(picture(wm.img, "rp-img", "Picture"));
+        front.appendChild(el("p", "rp-big en", wm.en));
+        front.appendChild(el("p", "rp-ask", "¿Cómo se dice en español?"));
+      }
+      opt.forEach(function(o, k){
+        var b = el("button", "btn ghost rp-lopt"); b.type = "button"; b.setAttribute("data-k", String(k + 1));
+        if (ck === "pic"){ var im = document.createElement("img"); im.alt = ""; im.setAttribute("data-img", o.img); putPic(im, o.img); b.appendChild(im); b.setAttribute("aria-label", "Foto " + (k + 1)); }
+        else { b.appendChild(el("span", "rp-lk", String(k + 1))); var tx = el("span", "", ck === "mc" ? o.en : o.es); if (ck !== "mc") tx.setAttribute("lang", "es"); b.appendChild(tx); }
+        b._w = o;
+        b.addEventListener("click", function(){
+          if (S0.answered) return;
+          Array.prototype.forEach.call(lopts.children, function(x){ x.disabled = true; if (x._w === lright) x.classList.add("right"); });
+          var good = o === lright; if (!good) b.classList.add("wrong");
+          S0.result(good ? "ok" : "bad", good ? "" : "You chose: «" + (ck === "mc" ? o.en : o.es) + "»");
+        });
+        lopts.appendChild(b);
+      });
+      var la2 = el("p", "rp-big", wm.es); la2.setAttribute("lang", "es"); la2.appendChild(sayBtn(wm.es)); back.appendChild(la2);
+      if (ck === "pic" || ck === "mc"){ if (hasPic(wm) && ck === "mc") back.appendChild(picture(wm.img, "rp-img", "Picture")); back.appendChild(el("p", "rp-big en", wm.en)); }
+      if (wm.ur){ var ul3 = el("p", "rp-ur ur", wm.ur); ul3.setAttribute("lang", "ur"); ul3.setAttribute("dir", "rtl"); back.appendChild(ul3); }
+      S0.speak = wm.es;
+    } else if (card.kind === "w" && (type === "listen" || type === "dict")){
       var wl = card.w;
       front.appendChild(el("p", "rp-kicker", (S0.q[S0.i].isNew ? "Nueva · " : "") + (type === "dict" ? "Dictado · " : "Escucha · ") + (wl.theme || "") + (wl.tag ? " · " + wl.tag : "")));
       var lrow = el("div", "rp-listen");
@@ -3882,7 +3991,11 @@ html.study #t-repaso{padding-top:12px}
       var qn = S0.q[S0.i], fresh = s === "bad" && qn.isNew && !qn.back;   /* a word seen for the first time: no red, it is being learnt */
       box.classList.add(fresh ? "is-new" : s === "bad" ? "is-bad" : "is-ok"); if (!fresh) snd(s === "bad" ? "bad" : "ok");
       verdict.hidden = false; verdict.className = "rp-verdict " + (fresh ? "new" : s === "bad" ? "bad" : "ok");
-      if (fresh){ verdict.textContent = "Palabra nueva"; if (msg){ verdict.appendChild(document.createElement("br")); verdict.appendChild(el("span", "rp-vmsg", msg)); } }
+      if (fresh){
+        verdict.textContent = qn.step === "chk" ? "Aún no" : "Palabra nueva";
+        if (msg){ verdict.appendChild(document.createElement("br")); verdict.appendChild(el("span", "rp-vmsg", msg)); }
+        if (qn.step === "chk"){ verdict.appendChild(document.createElement("br")); verdict.appendChild(el("span", "rp-vmsg", "It comes back in a few cards.")); }
+      }
       else verdict.textContent = S0.gaveUp && !msg ? "La respuesta:" : (s === "bad" ? "✗ " : "✓ ") + (s === "ok" ? "¡Correcto!" : s === "almost" ? "Casi. " : "") + (msg ? " " + msg : "");
       back.hidden = false;
       var g = s === "ok" ? 2 : s === "almost" ? 1 : 0;
@@ -3891,14 +4004,25 @@ html.study #t-repaso{padding-top:12px}
       var go = el("button", "btn rp-cont " + (fresh ? "new" : s === "bad" ? "bad" : "ok"), "Continuar"); go.type = "button";
       go.addEventListener("click", function(){ S0.grade(g); }); ctl.appendChild(go);
       if (s === "ok"){ var ez = el("button", "btn ghost", "Fue fácil"); ez.type = "button"; ez.addEventListener("click", function(){ S0.grade(3); }); ctl.appendChild(ez); }
-      else if (!S0.gaveUp) { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ S0.grade(2); }); ctl.appendChild(mine); }
+      else if (!S0.gaveUp && S0.type !== "lmc") { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ S0.grade(2); }); ctl.appendChild(mine); }
       S0.cont = function(){ S0.grade(g); };
       if (RP.cfg.auto === "on" && TTS && S0.speak) say(S0.speak);
       setTimeout(function(){ try { go.focus({ preventScroll: true }); } catch (e) {} }, 30);
     };
     S0.reveal = null;
 
-    if (type === "think"){
+    if (type === "show"){
+      var nx = el("button", "btn rp-show", "Siguiente"); nx.type = "button";
+      var sl = el("button", "btn ghost rp-slow", "Despacio"); sl.type = "button"; sl.addEventListener("click", function(){ say(card.w.es, true, sl); });
+      ctl.appendChild(nx); ctl.appendChild(sl);
+      S0.next = function(){ if (rpSession !== S0 || S0.q[S0.i] !== qi) return; S0.i++; drawCard(); };
+      nx.addEventListener("click", S0.next);
+      if (RP.cfg.auto === "on" && TTS) setTimeout(function(){ if (rpSession === S0 && S0.q[S0.i] === qi) say(card.w.es); }, 250);
+      setTimeout(function(){ try { nx.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    } else if (type === "lmc"){
+      front.appendChild(lopts);           /* in the card, so the marks stay after the answer */
+      ctl.appendChild(el("p", "small rp-keys", "Keys: 1 2 3 choose."));
+    } else if (type === "think"){
       var show = el("button", "btn rp-show", "Mostrar la respuesta"); show.type = "button"; ctl.appendChild(show);
       S0.reveal = function(){
         if (S0.shown) return; S0.shown = true; back.hidden = false;
@@ -4060,8 +4184,9 @@ html.study #t-repaso{padding-top:12px}
         rpDay(); rpSave();
       } else { rpGrade(card, g); if (g > 0) S0.right++; }
       var qn = S0.q[S0.i], key = qn.kind + ":" + qn.id;
+      if (qn.step === "chk" && card.w) (S0.learned = S0.learned || []).push(card.w);
       if (g > 0 && !qn.back) S0.r1++;
-      if (g === 0 && !S0.quick){ S0.again++; S0.q.splice(Math.min(S0.q.length, S0.i + 5), 0, { kind: card.kind, id: card.id, back: true }); }
+      if (g === 0 && !S0.quick && (qn.backN || 0) < 2){ S0.again++; S0.q.splice(Math.min(S0.q.length, S0.i + 5), 0, { kind: card.kind, id: card.id, back: true, backN: (qn.backN || 0) + 1 }); }   /* back at most twice per session */
       else if (!S0.fin[key]){ S0.fin[key] = 1; S0.nfin++; }
       S0.done++; S0.i++; S0.shown = false; S0.cont = null; S0.heardBad = ""; drawCard();
     };
@@ -4097,6 +4222,19 @@ html.study #t-repaso{padding-top:12px}
     endc.appendChild(el("p", "rp-big", nc + (nc === 1 ? " tarjeta ✓" : " tarjetas ✓")));
     if (S0.record) endc.appendChild(el("p", "rp-acc-sum", "New record: " + RP.best + " right in a row."));
     if (n1) endc.appendChild(el("p", "rp-acc-sum", Math.round(100 * S0.r1 / n1) + " % recordadas a la primera"));
+    var lw = [], lseen = {}; (S0.learned || []).forEach(function(w){ if (!lseen[w.id]){ lseen[w.id] = 1; lw.push(w); } });
+    if (lw.length){
+      endc.appendChild(el("p", "rp-kicker rp-lw-k", "Palabras nuevas · " + lw.length));
+      var grid = el("div", "rp-lw");
+      lw.forEach(function(w){
+        var t = el("div", "rp-lwt");
+        if (hasPic(w)){ var im = document.createElement("img"); im.alt = ""; im.setAttribute("data-img", w.img); putPic(im, w.img); t.appendChild(im); }
+        else t.appendChild(el("span", "rp-lwi", w.es.replace(/^(el|la|los|las|un|una)\s+/i, "").charAt(0).toUpperCase()));
+        var b = el("b", "", w.es); b.setAttribute("lang", "es"); t.appendChild(b); t.appendChild(el("span", "", w.en)); grid.appendChild(t);
+      });
+      endc.appendChild(grid);
+      endc.appendChild(el("p", "small", "They come back in Repaso tomorrow; a word you missed comes back sooner."));
+    }
     endc.appendChild(el("p", "small", (S0.again ? S0.again + " came back with Otra vez. " : "") + "Streak: " + streakInfo().n + (streakInfo().n === 1 ? " day." : " days.")));
     var b = el("button", "btn", "Volver"); b.type = "button"; b.addEventListener("click", rpHome); endc.appendChild(b);
     rpSession = null;
@@ -4107,6 +4245,8 @@ html.study #t-repaso{padding-top:12px}
     var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") return;
     var sx = document.getElementById("sx"); if (sx && !sx.hidden) return;
     if (tg === "BUTTON" || tg === "A") return;
+    if (rpSession.type === "show"){ if ((e.key === " " || e.key === "Enter") && rpSession.next){ e.preventDefault(); rpSession.next(); } return; }
+    if (rpSession.type === "lmc" && !rpSession.answered && /^[1-4]$/.test(e.key)){ var lb = document.querySelector('#rp .rp-lopt[data-k="' + e.key + '"]'); if (lb){ e.preventDefault(); lb.click(); } return; }
     if (rpSession.type === "think"){
       if ((e.key === " " || e.key === "Enter") && !rpSession.shown && rpSession.reveal){ e.preventDefault(); rpSession.reveal(); }
       else if (rpSession.shown && (rpSession.quick ? /^[12]$/ : /^[1-4]$/).test(e.key)){ e.preventDefault(); rpSession.grade(rpSession.quick ? (e.key === "1" ? 0 : 2) : +e.key - 1); }
@@ -4892,7 +5032,7 @@ html.study #t-repaso{padding-top:12px}
   /* remember the last Práctica topic opened, for Continuar */
   document.addEventListener("toggle", function(ev){
     var d = ev.target;
-    if (!d || d.tagName !== "DETAILS" || !d.open || !d.classList.contains("ptopic") || !d.id) return;
+    if (!d || d.tagName !== "DETAILS" || !d.open || !d.classList.contains("ptopic") || !d.id || d.id.indexOf("practica-") !== 0) return;
     var t = d.querySelector(":scope > summary .pt");
     try { localStorage.setItem(APP_LASTKEY, JSON.stringify({ tab: "practica", id: d.id, title: t ? t.textContent : "Práctica" })); } catch (e) {}
   }, true);
