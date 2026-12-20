@@ -978,9 +978,12 @@ li.cur .hub-go{background:var(--blue);color:var(--paper)}
 .hub-chart text.v{fill:var(--ink)}
 .hub-simr{margin:4px 0}
 
-/* range note on Estudiar and Practicar */
-.hub-rnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--blue-soft);border-radius:10px;padding:6px 12px;margin:0 0 12px;font-size:.88rem;font-weight:600}
-.hub-rnote span{margin-right:auto}
+/* the Mostrar switch at the top of Estudiar and Practicar tabs */
+.hub-range{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.hub-range::-webkit-scrollbar{display:none}
+.hub-range .xlabel{font:500 .75rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.hub-range button{flex:none;white-space:nowrap;min-height:36px}
+@media (max-width:420px){ .hub-range .xlabel{display:none} .hub-range button{padding:5px 9px;font-size:.84rem} }
 
 /* full-screen frame: Práctica rounds, Simulacro, one Oral question */
 html.hx-on{overflow:hidden}
@@ -3918,7 +3921,7 @@ html.hx-on .bnav{display:none!important}
     var map = qmap(), by = {}, gs = [];
     Object.keys(map).forEach(function(id){
       if (id.indexOf("q:practica-") !== 0) return;
-      var m = map[id]; if ((m.it.t !== "type" && m.it.t !== "mc") || !rInRange(m.g.range)) return;
+      var m = map[id]; if ((m.it.t !== "type" && m.it.t !== "mc") || !inRange(m.g.range)) return;   /* Práctica rápida follows Mostrar, like the Práctica tab */
       if (!by[m.g.id]){ by[m.g.id] = []; gs.push(m.g.id); } by[m.g.id].push(id);
     });
     if (!gs.length){ toast("No questions for these lectures."); return; }
@@ -5551,7 +5554,7 @@ html.hx-on .bnav{display:none!important}
     root.textContent = "";
     var hd = el("div", "hub-hd"); hd.appendChild(el("p", "hub-sub", "Tu curso")); hd.appendChild(el("h2", "hub-h1", "Lecciones")); root.appendChild(hd);
     if (hubRangeBox){ root.appendChild(hubRangeBox); }
-    root.appendChild(el("p", "small hub-note", "The block you choose here also sets what Estudiar and Practicar show. Repaso has its own setting."));
+    root.appendChild(el("p", "small hub-note", "The same switch is at the top of every Estudiar and Practicar tab. Repaso has its own setting."));
     var I = hubIdx(), box = el("section", "hub-card hub-list");
     var blks = RANGE === "all" ? ["d", "c", "b", "a"] : [RANGE];
     blks.forEach(function(b){
@@ -5996,15 +5999,20 @@ html.hx-on .bnav{display:none!important}
     }
   }
 
-  /* ---------- the block shown in Estudiar and Practicar is never hidden ---------- */
+  /* ---------- the Mostrar switch at the top of every Estudiar and Practicar tab (21 Dec 2026, Ali) ----------
+     One setting for all of them (and Lecciones); Hoy follows the newest lecture and Repaso has its own range. */
   function hubRangeNote(name){
     var pane = document.getElementById("t-" + name); if (!pane) return;
-    var old = pane.querySelector(":scope > .hub-rnote"); if (old) old.remove();
-    var g = APP_GROUP[name]; if ((g !== "estudiar" && g !== "practicar") || name === "practicar" || RANGE === "all") return;
-    var n = el("div", "hub-rnote"); n.appendChild(el("span", "", "Lecciones " + BNAME[RANGE]));
-    n.appendChild(hubBtn("linkbtn", "Ver todas", function(){ setRange("all"); hubRangeNote(name); }));
-    n.appendChild(hubBtn("linkbtn", "Cambiar", function(){ hubLx = 0; show("lecciones", true); window.scrollTo(0, 0); }));
-    pane.insertBefore(n, pane.firstChild);
+    var old = pane.querySelector(":scope > .hub-range"); if (old) old.remove();
+    var g = APP_GROUP[name]; if (g !== "estudiar" && g !== "practicar") return;
+    var bar = el("div", "range hub-range"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Mostrar lecciones");
+    bar.appendChild(el("span", "xlabel", "Mostrar"));
+    [["a", "1–12"], ["b", "13–24"], ["c", "25–36"], ["d", "37–48"], ["all", "Todo"]].forEach(function(o){
+      if (o[0] !== "all" && !document.querySelector('[data-set-range="' + o[0] + '"]')) return;
+      var bt = hubBtn("", o[1], function(){ setRange(o[0]); hubShow(name); });
+      bt.setAttribute("aria-pressed", RANGE === o[0] ? "true" : "false"); bar.appendChild(bt);
+    });
+    pane.insertBefore(bar, pane.firstChild);
   }
   var hubCur = "";
   function hubShow(name){
