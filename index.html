@@ -576,6 +576,14 @@ svg.ico{flex:none;vertical-align:-.22em}
 .rp-front>.rp-mc{align-self:stretch;width:100%;text-align:left}
 #t-repaso:has(#rp .rp-end) > .tip,#t-repaso:has(#rp .rp-end) > .tip-open{display:none}
 
+/* Práctica question as a learning check (21 Dec 2026) */
+.rp-prac{margin:10px 0 0;text-align:left}
+.rp-prac>li.item .q{text-align:center}
+.rp-prac>li.item .ctl{display:grid;gap:8px;margin-top:10px}
+.rp-prac>li.item .opt{width:100%;min-height:48px;font-size:1.05rem}
+.rp-prac>li.item .fb{text-align:center}
+.rp-learn .hx-keys{justify-content:center}
+
 /* ---------- wide screens (laptop app / full browser window), 26 Nov 2026 ----------
    Below 1100px nothing here applies: phone and Claude-panel views are unchanged. */
 .toc{display:none}
@@ -3809,10 +3817,11 @@ html.hx-on .bnav{display:none!important}
     buildToc();
   }
 
-  /* ---------- learn, then test (R2, 20 Dec 2026) ----------
-     A new word is first shown (picture, Spanish with the voice button, English, Urdu), then checked with an easy
-     question a little later: S1 S2 C1 S3 C2 S4 C3 S5 C4 C5, in groups of 5. A wrong check comes back later as a
-     normal card. Reviews come first, new words after them. */
+  /* ---------- learn, then test (R2, 20 Dec 2026; 21 Dec: groups of 10, checks 3–6 cards later, Práctica questions) ----------
+     A new word is first shown (picture, Spanish with the voice button, English, Urdu), then checked 3–6 cards later:
+     S1 S2 S3 S4 C1 S5 C2 S6 C3 … S10 C7 C8 C9 C10, in groups of 10. When an unanswered Práctica question has the word
+     as its answer, that question is the check (saved in Práctica too); otherwise a quick check. A wrong check comes
+     back later as a normal card. Reviews come first, new words after them. */
   var CK = ["mc", "pic", "es", "type", "pic"];
   function hasPic(w){ return !!(w && w.img && IMG[w.img]); }
   function near(w, n, needPic){
@@ -3825,8 +3834,39 @@ html.hx-on .bnav{display:none!important}
     c.forEach(function(x){ if (out.length < n && ok(x)){ out.push(x); seen[fold(clean(x.en))] = 1; seen[fold(clean(x.es))] = 1; if (x.img) seen["img:" + x.img] = 1; } });
     return out;
   }
-  function chkOf(x, k){
-    var w = WBY[x.id], ck = CK[k % CK.length];
+  /* Práctica questions whose answer is a word (never Examen, never open questions or several blanks) */
+  var PIDX = null;
+  function pnorm(s){ return clean(String(s || "").replace(/\([^)]*\)/g, " ")).replace(/[¿?¡!.,;:«»"]/g, " ").replace(/^\s*(el|la|los|las|un|una|unos|unas)\s+/, "").replace(/\s+/g, " ").trim(); }
+  function pheads(es){
+    var out = [];
+    String(es || "").replace(/\([^)]*\)/g, " ").split(/·|↔|\s\/\s/).forEach(function(a){ var h = pnorm(a.replace(/o\/a\b/g, "o").replace(/e\/a\b/g, "e")); if (h.length >= 2 && out.indexOf(h) < 0) out.push(h); });
+    return out;
+  }
+  function pracIdx(){
+    if (PIDX) return PIDX; PIDX = {};
+    var HQ0 = quizzes[0]; if (!HQ0 || !HQ0.groups) return PIDX;
+    HQ0.groups.forEach(function(g){ g.sets.forEach(function(s){ s.items.forEach(function(it, i){
+      if (it.t !== "mc" && it.t !== "type") return;
+      if (it.t === "type" && (it.q.match(/___/g) || []).length > 1) return;
+      var seen = {}, nq = " " + pnorm(it.q) + " ";
+      (Array.isArray(it.a) ? it.a : [it.a]).forEach(function(a){ var n = pnorm(a); if (!n || seen[n] || nq.indexOf(" " + n + " ") >= 0) return; seen[n] = 1; (PIDX[n] = PIDX[n] || []).push({ g: g, set: s, i: i, it: it, id: s.id + "-" + i, L: (/^L(\d+)/.exec(s.src || s.title || "") || [])[1] || "" }); });
+    }); }); });
+    return PIDX;
+  }
+  function pracFor(w, used){
+    if (!w || !quizzes[0]) return null;
+    var idx = pracIdx(), L = (/L(\d+)/.exec(w.tag || "") || [])[1] || "", best = null;
+    pheads(w.es).forEach(function(h){ (idx[h] || []).forEach(function(r){
+      if (used[r.id] || quizzes[0].st(r.id)) return;
+      var sc = (r.L && r.L === L ? 2 : 0) + (r.it.img && r.it.img === w.img ? 1 : 0);
+      if (!best || sc > best.sc) best = { r: r, sc: sc };
+    }); });
+    return best ? best.r : null;
+  }
+  function chkOf(x, k, used){
+    var w = WBY[x.id], pr = used ? pracFor(w, used) : null;
+    if (pr){ used[pr.id] = 1; return { kind: "w", id: x.id, isNew: true, step: "chk", ck: "prac", pr: pr }; }
+    var ck = CK[k % CK.length];
     if (ck === "pic" && !(hasPic(w) && near(w, 2, true).length === 2)) ck = k % 2 ? "es" : "mc";
     if (ck === "type" && !wordAnswers(w.es)) ck = "es";
     return { kind: "w", id: x.id, isNew: true, step: "chk", ck: ck };
@@ -3835,11 +3875,16 @@ html.hx-on .bnav{display:none!important}
     var keep = [], fresh = [];
     q.forEach(function(x){ if (x.kind === "w" && x.isNew && !x.back && !x.step && WBY[x.id]) fresh.push(x); else keep.push(x); });
     if (!fresh.length) return q;
-    var out = keep.slice();
-    for (var c = 0; c < fresh.length; c += 5){
-      var ch = fresh.slice(c, c + 5);
-      ch.forEach(function(x, k){ out.push({ kind: "w", id: x.id, isNew: true, step: "show" }); if (k > 0) out.push(chkOf(ch[k - 1], k - 1)); });
-      out.push(chkOf(ch[ch.length - 1], ch.length - 1));
+    var out = keep.slice(), used = {};
+    var csz = Math.ceil(fresh.length / Math.ceil(fresh.length / 10));   /* even groups of up to 10 (11 words: 6 + 5, not 10 + 1) */
+    for (var c = 0; c < fresh.length; c += csz){
+      var ch = fresh.slice(c, c + csz), seq = [], pend = [];
+      ch.forEach(function(x, k){
+        seq.push({ kind: "w", id: x.id, isNew: true, step: "show" }); pend.push({ x: x, k: k, pos: seq.length - 1 });
+        if (seq.length - pend[0].pos - 1 >= 3){ var p = pend.shift(); seq.push(chkOf(p.x, p.k, used)); }
+      });
+      while (pend.length){ var p2 = pend.shift(); seq.push(chkOf(p2.x, p2.k, used)); }
+      out = out.concat(seq);
     }
     return out;
   }
@@ -4091,7 +4136,8 @@ html.hx-on .bnav{display:none!important}
     if (S0.i >= S0.q.length){ return drawDone(); }
     var card = cardOf(S0.q[S0.i]); if (!card){ S0.i++; return drawCard(); }
     var qi = S0.q[S0.i], ckey = qi.kind + ":" + qi.id;
-    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "type" ? "write" : "lmc") : S0.force && card.kind === "w" ? S0.force : pickType(card));
+    if (qi.ck === "prac" && (!qi.pr || quizzes[0].st(qi.pr.id))) qi.ck = "es";
+    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "prac" ? "prac" : qi.ck === "type" ? "write" : "lmc") : S0.force && card.kind === "w" ? S0.force : pickType(card));
     S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false;
     if (S0.base == null){ var dk = {}; S0.q.forEach(function(x){ dk[x.kind + ":" + x.id] = 1; }); S0.base = Object.keys(dk).length; S0.seen = {}; S0.nseen = 0; S0.fin = {}; S0.nfin = 0; S0.r1 = 0; }
     if (!S0.seen[ckey]){ S0.seen[ckey] = 1; S0.nseen++; }
@@ -4153,6 +4199,22 @@ html.hx-on .bnav{display:none!important}
       if (ck === "pic" || ck === "mc"){ if (hasPic(wm) && ck === "mc") back.appendChild(picture(wm.img, "rp-img", "Picture")); back.appendChild(el("p", "rp-big en", wm.en)); }
       if (wm.ur){ var ul3 = el("p", "rp-ur ur", wm.ur); ul3.setAttribute("lang", "ur"); ul3.setAttribute("dir", "rtl"); back.appendChild(ul3); }
       S0.speak = wm.es;
+    } else if (type === "prac"){
+      var wq = card.w, pr = qi.pr, pli = el("li"), pol = el("ol", "items hx-items rp-prac");
+      box.classList.add("rp-learn");
+      front.appendChild(el("p", "rp-kicker", "Comprueba · Práctica · " + (pr.set.src || pr.set.title || "")));
+      if (pr.set.intro) front.appendChild(el("p", "small hx-intro", pr.set.intro));
+      if (pr.set.img && IMG[pr.set.img] && !(pr.it.img && IMG[pr.it.img])) front.appendChild(picture(pr.set.img, "simg", "Picture for these questions (tap to enlarge)"));
+      pol.appendChild(pli); front.appendChild(pol);
+      var pkeys = pr.it.t === "type" && typeof hubKeys === "function" ? hubKeys(function(){ return pli.querySelector("input:not([readonly])"); }) : null;
+      pli._onAns = function(st){ pli._onAns = null; if (pkeys) pkeys.remove(); quizzes[0].redraw([pr.id]); S0.result(st.s, ""); };
+      quizzes[0].draw(pli, pr.it, pr.id);
+      if (pkeys) front.appendChild(pkeys);
+      setTimeout(function(){ var i0 = pli.querySelector("input:not([readonly])"); if (i0) try { i0.focus({ preventScroll: true }); } catch (e) {} }, 40);
+      var pb2 = el("p", "rp-big", wq.es); pb2.setAttribute("lang", "es"); pb2.appendChild(sayBtn(wq.es)); back.appendChild(pb2);
+      back.appendChild(el("p", "rp-big en", wq.en));
+      if (wq.ur){ var pu = el("p", "rp-ur ur", wq.ur); pu.setAttribute("lang", "ur"); pu.setAttribute("dir", "rtl"); back.appendChild(pu); }
+      S0.speak = wq.es;
     } else if (card.kind === "w" && (type === "listen" || type === "dict")){
       var wl = card.w;
       front.appendChild(el("p", "rp-kicker", (S0.q[S0.i].isNew ? "Nueva · " : "") + (type === "dict" ? "Dictado · " : "Escucha · ") + (wl.theme || "") + (wl.tag ? " · " + wl.tag : "")));
@@ -4256,7 +4318,7 @@ html.hx-on .bnav{display:none!important}
       var go = el("button", "btn rp-cont " + (fresh ? "new" : s === "bad" ? "bad" : "ok"), "Continuar"); go.type = "button";
       go.addEventListener("click", function(){ S0.grade(g); }); ctl.appendChild(go);
       if (s === "ok"){ var ez = el("button", "btn ghost", "Fue fácil"); ez.type = "button"; ez.addEventListener("click", function(){ S0.grade(3); }); ctl.appendChild(ez); }
-      else if (!S0.gaveUp && S0.type !== "lmc") { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ S0.grade(2); }); ctl.appendChild(mine); }
+      else if (!S0.gaveUp && S0.type !== "lmc" && !(S0.type === "prac" && qn.pr && qn.pr.it.t !== "type")) { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ if (S0.type === "prac" && qn.pr){ quizzes[0].setOk(qn.pr.id); if (typeof hubUnmiss === "function") hubUnmiss(quizzes[0], qn.pr.id); quizzes[0].redraw([qn.pr.id]); } S0.grade(2); }); ctl.appendChild(mine); }
       S0.cont = function(){ S0.grade(g); };
       if (RP.cfg.auto === "on" && TTS && S0.speak) say(S0.speak);
       setTimeout(function(){ try { go.focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -4498,6 +4560,7 @@ html.hx-on .bnav{display:none!important}
     var sx = document.getElementById("sx"); if (sx && !sx.hidden) return;
     if (tg === "BUTTON" || tg === "A") return;
     if (rpSession.type === "show"){ if ((e.key === " " || e.key === "Enter") && rpSession.next){ e.preventDefault(); rpSession.next(); } return; }
+    if (rpSession.type === "prac" && !rpSession.answered && /^[1-4]$/.test(e.key)){ var pbx = document.querySelectorAll("#rp .rp-prac .opt:not([disabled])")[+e.key - 1]; if (pbx){ e.preventDefault(); pbx.click(); } return; }
     if (rpSession.type === "lmc" && !rpSession.answered && /^[1-4]$/.test(e.key)){ var lb = document.querySelector('#rp .rp-lopt[data-k="' + e.key + '"]'); if (lb){ e.preventDefault(); lb.click(); } return; }
     if (rpSession.type === "think"){
       if ((e.key === " " || e.key === "Enter") && !rpSession.shown && rpSession.reveal){ e.preventDefault(); rpSession.reveal(); }
@@ -5657,7 +5720,7 @@ html.hx-on .bnav{display:none!important}
     if (x.words.length){
       var wk = [el("p", "small muted", unseen.length ? unseen.length + " of " + x.words.length + " not learnt yet." : "You have learnt every word of L" + n + "."), hubWordTiles(x.words, 8)];
       var wa = el("div", "hub-acts");
-      wa.appendChild(hubBtn("btn", unseen.length ? "Aprender " + Math.min(5, unseen.length) + " palabras" : "Repasar estas palabras", function(){ startList(unseen.length ? unseen.slice(0, 5).map(function(w){ return w.id; }) : ids, "L" + n); }));
+      wa.appendChild(hubBtn("btn", unseen.length ? "Aprender " + Math.min(10, unseen.length) + " palabras" : "Repasar estas palabras", function(){ startList(unseen.length ? unseen.slice(0, 10).map(function(w){ return w.id; }) : ids, "L" + n); }));
       if (x.words.length > 8){ var all = hubBtn("btn ghost", "Ver las " + x.words.length, function(){ all.remove(); wk[1].replaceWith(hubWordTiles(x.words, 999)); }); wa.appendChild(all); }
       wk.push(wa);
       route.appendChild(hubStep(1, !unseen.length, "Palabras nuevas · " + x.words.length, wk));
