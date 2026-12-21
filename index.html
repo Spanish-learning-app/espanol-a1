@@ -3853,20 +3853,24 @@ html.hx-on .bnav{display:none!important}
     }); }); });
     return PIDX;
   }
-  function pracFor(w, used){
+  function pracFor(w, used, onlyMc){
     if (!w || !quizzes[0]) return null;
     var idx = pracIdx(), L = (/L(\d+)/.exec(w.tag || "") || [])[1] || "", best = null;
     pheads(w.es).forEach(function(h){ (idx[h] || []).forEach(function(r){
-      if (used[r.id] || quizzes[0].st(r.id)) return;
+      if (used[r.id] || quizzes[0].st(r.id) || (onlyMc && r.it.t !== "mc")) return;
       var sc = (r.L && r.L === L ? 2 : 0) + (r.it.img && r.it.img === w.img ? 1 : 0);
       if (!best || sc > best.sc) best = { r: r, sc: sc };
     }); });
     return best ? best.r : null;
   }
+  /* the checks of a group are a mix (21 Dec, Ali): tap Spanish → English, type, tap English → Spanish, tap the picture,
+     type, tap Spanish → English. A Práctica choice question can be any tap check; typed checks use the Práctica
+     question when there is one. About a third of the checks are typed. */
+  var CKMIX = ["mc", "type", "es", "pic", "type", "mc"];
   function chkOf(x, k, used){
-    var w = WBY[x.id], pr = used ? pracFor(w, used) : null;
+    var w = WBY[x.id], slot = CKMIX[k % CKMIX.length], pr = used ? pracFor(w, used, slot !== "type") : null;
     if (pr){ used[pr.id] = 1; return { kind: "w", id: x.id, isNew: true, step: "chk", ck: "prac", pr: pr }; }
-    var ck = CK[k % CK.length];
+    var ck = slot;
     if (ck === "pic" && !(hasPic(w) && near(w, 2, true).length === 2)) ck = k % 2 ? "es" : "mc";
     if (ck === "type" && !wordAnswers(w.es)) ck = "es";
     return { kind: "w", id: x.id, isNew: true, step: "chk", ck: ck };
