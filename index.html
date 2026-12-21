@@ -583,6 +583,14 @@ svg.ico{flex:none;vertical-align:-.22em}
 .rp-prac>li.item .opt{width:100%;min-height:48px;font-size:1.05rem}
 .rp-prac>li.item .fb{text-align:center}
 .rp-learn .hx-keys{justify-content:center}
+.rp-pq{font-size:1.25rem;font-weight:600;margin:10px 0 4px;line-height:1.4}
+.rp-pq .rp-gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--line-strong,var(--line));margin:0 .25em;color:transparent}
+.rp-mc.rp-picopts.rp-pt4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.rp-mc.rp-picopts.rp-pt4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rp-pt4 .rp-lopt{flex-direction:column;aspect-ratio:auto;gap:6px;padding:6px 6px 8px}
+.rp-pt4 .rp-lopt img{aspect-ratio:1/1;height:auto}
+.rp-plab{font-size:.92rem;font-weight:600;line-height:1.25;text-align:center}
+.rp-pnote{margin-top:6px;color:var(--muted)}
 
 /* ---------- wide screens (laptop app / full browser window), 26 Nov 2026 ----------
    Below 1100px nothing here applies: phone and Claude-panel views are unchanged. */
@@ -3421,7 +3429,8 @@ html.hx-on .bnav{display:none!important}
     return { tally: tally, prefix: cfg.prefix, groups: groups, draw: drawItem, redraw: redraw,
       st: function(id){ return S[id]; },
       clear: function(ids){ ids.forEach(function(id){ delete S[id]; }); save(); redraw(ids); },
-      setOk: function(id){ if (S[id]){ S[id].s = "ok"; delete S[id].m; save(); tally(); } } };
+      setOk: function(id){ if (S[id]){ S[id].s = "ok"; delete S[id].m; save(); tally(); } },
+      put: function(id, v, s){ S[id] = { v: v, s: s }; save(); rpHook(cfg.prefix, id, S[id]); tally(); } };
   }
 
   function mount(prefix, groups, key, collapsible, parts){
@@ -3863,17 +3872,47 @@ html.hx-on .bnav{display:none!important}
     }); });
     return best ? best.r : null;
   }
-  /* the checks of a group are a mix (21 Dec, Ali): tap Spanish → English, type, tap English → Spanish, tap the picture,
-     type, tap Spanish → English. A Práctica choice question can be any tap check; typed checks use the Práctica
-     question when there is one. About a third of the checks are typed. */
+  /* the checks of a group are a mix (21 Dec, Ali): tap, type, tap, tap the picture, type, tap (about a third typed).
+     Every check is the word's Práctica question when it has one (Ali: no new questions, cover Práctica in Aprender):
+     typed slots show it as it is; tap slots show a Práctica choice question as it is, or a written Práctica question
+     with 4 answers to tap (in the picture slot as pictures with their Spanish words). A right tap saves the answer in
+     Práctica; a wrong one leaves the question open there. Words with no Práctica question get a quick check. */
   var CKMIX = ["mc", "type", "es", "pic", "type", "mc"];
   function chkOf(x, k, used){
-    var w = WBY[x.id], slot = CKMIX[k % CKMIX.length], pr = used ? pracFor(w, used, slot !== "type") : null;
-    if (pr){ used[pr.id] = 1; return { kind: "w", id: x.id, isNew: true, step: "chk", ck: "prac", pr: pr }; }
+    var w = WBY[x.id], slot = CKMIX[k % CKMIX.length], pr = null;
+    if (used){ pr = slot === "type" ? pracFor(w, used) : (pracFor(w, used, true) || pracFor(w, used)); }
+    if (pr){
+      used[pr.id] = 1;
+      if (slot === "type" || pr.it.t === "mc") return { kind: "w", id: x.id, isNew: true, step: "chk", ck: "prac", pr: pr };
+      return { kind: "w", id: x.id, isNew: true, step: "chk", ck: "ptap", pr: pr, pic: slot === "pic" };
+    }
     var ck = slot;
     if (ck === "pic" && !(hasPic(w) && near(w, 2, true).length === 2)) ck = k % 2 ? "es" : "mc";
     if (ck === "type" && !wordAnswers(w.es)) ck = "es";
     return { kind: "w", id: x.id, isNew: true, step: "chk", ck: ck };
+  }
+  var ARTRE = /^(el|la|los|las|un|una|unos|unas)\s+/i;
+  function dform(es, art){ var x = String(es || "").replace(/\([^)]*\)/g, " ").split(/·|↔|\s\/\s/)[0].replace(/o\/a\b/g, "o").replace(/e\/a\b/g, "e").replace(/\s+/g, " ").trim(); return art ? x : x.replace(ARTRE, ""); }
+  function ptapOpts(w, it, pic, set){
+    var ans = (Array.isArray(it.a) ? it.a : [it.a])[0], art = ARTRE.test(ans), bad = {}, good = [], rest = [];
+    (Array.isArray(it.a) ? it.a : [it.a]).forEach(function(a){ bad[fold(clean(a))] = 1; });
+    if (pic && !hasPic(w)) return null;
+    if (!pic && set){   /* wrong answers: first the other answers of the same Práctica set */
+      var sa = [];
+      set.items.forEach(function(o){ if (o === it || o.t !== "type" || (o.q.match(/___/g) || []).length > 1) return; var f = String(o.a[0]); if (f.indexOf(",") < 0 && !bad[fold(clean(f))]) sa.push(f); });
+      for (var si = sa.length - 1; si > 0; si--){ var sj = Math.floor(Math.random() * (si + 1)), st0 = sa[si]; sa[si] = sa[sj]; sa[sj] = st0; }
+      sa.forEach(function(f){ if (bad[fold(clean(f))]) return; bad[fold(clean(f))] = 1; (ARTRE.test(f) === art ? good : rest).push({ w: null, t: f }); });
+    }
+    var cand = near(w, 8, pic);
+    cand.forEach(function(x){
+      var f = dform(x.es, art); if (!f || bad[fold(clean(f))]) return;
+      bad[fold(clean(f))] = 1; (ARTRE.test(dform(x.es, true)) === art ? good : rest).push({ w: x, t: f });
+    });
+    var ds = good.slice(0, 3); if (ds.length < 3) ds = ds.concat(rest.slice(0, 3 - ds.length));
+    if (ds.length < 3) return null;
+    var opts = [{ w: w, t: ans, ok: true }].concat(ds);
+    for (var i = opts.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    return opts;
   }
   function learnify(q){
     var keep = [], fresh = [];
@@ -4140,8 +4179,9 @@ html.hx-on .bnav{display:none!important}
     if (S0.i >= S0.q.length){ return drawDone(); }
     var card = cardOf(S0.q[S0.i]); if (!card){ S0.i++; return drawCard(); }
     var qi = S0.q[S0.i], ckey = qi.kind + ":" + qi.id;
-    if (qi.ck === "prac" && (!qi.pr || quizzes[0].st(qi.pr.id))) qi.ck = "es";
-    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "prac" ? "prac" : qi.ck === "type" ? "write" : "lmc") : S0.force && card.kind === "w" ? S0.force : pickType(card));
+    if ((qi.ck === "prac" || qi.ck === "ptap") && (!qi.pr || quizzes[0].st(qi.pr.id))) qi.ck = "es";
+    if (qi.ck === "ptap" && !qi.opts){ qi.opts = ptapOpts(WBY[qi.id], qi.pr.it, qi.pic, qi.pr.set) || (qi.pic ? ptapOpts(WBY[qi.id], qi.pr.it, false, qi.pr.set) : null); if (!qi.opts) qi.ck = "prac"; }
+    var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "prac" ? "prac" : qi.ck === "ptap" ? "ptap" : qi.ck === "type" ? "write" : "lmc") : S0.force && card.kind === "w" ? S0.force : pickType(card));
     S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false;
     if (S0.base == null){ var dk = {}; S0.q.forEach(function(x){ dk[x.kind + ":" + x.id] = 1; }); S0.base = Object.keys(dk).length; S0.seen = {}; S0.nseen = 0; S0.fin = {}; S0.nfin = 0; S0.r1 = 0; }
     if (!S0.seen[ckey]){ S0.seen[ckey] = 1; S0.nseen++; }
@@ -4203,6 +4243,35 @@ html.hx-on .bnav{display:none!important}
       if (ck === "pic" || ck === "mc"){ if (hasPic(wm) && ck === "mc") back.appendChild(picture(wm.img, "rp-img", "Picture")); back.appendChild(el("p", "rp-big en", wm.en)); }
       if (wm.ur){ var ul3 = el("p", "rp-ur ur", wm.ur); ul3.setAttribute("lang", "ur"); ul3.setAttribute("dir", "rtl"); back.appendChild(ul3); }
       S0.speak = wm.es;
+    } else if (type === "ptap"){
+      var wt = card.w, tp = qi.pr, tit = tp.it, picm = qi.opts.every(function(o){ return o.w && hasPic(o.w); }) && qi.pic;
+      box.classList.add("rp-learn");
+      front.appendChild(el("p", "rp-kicker", "Comprueba · Práctica · " + (tp.set.src || tp.set.title || "")));
+      if (!picm){
+        if (tit.img && IMG[tit.img]) front.appendChild(picture(tit.img, "rp-img", "Picture"));
+        else if (tp.set.img && IMG[tp.set.img]) front.appendChild(picture(tp.set.img, "simg", "Picture for these questions (tap to enlarge)"));
+      }
+      var tq = el("p", "rp-pq"); String(tit.q).split("___").forEach(function(part, k){ if (k) tq.appendChild(el("span", "rp-gap", "…")); tq.appendChild(document.createTextNode(part)); }); front.appendChild(tq);
+      front.appendChild(el("p", "rp-ask", picm ? "Elige la foto" : "Elige la respuesta"));
+      lopts = el("div", "rp-mc" + (picm ? " rp-picopts rp-pt4" : ""));
+      qi.opts.forEach(function(o, k){
+        var b = el("button", "btn ghost rp-lopt"); b.type = "button"; b.setAttribute("data-k", String(k + 1));
+        if (picm){ var im = document.createElement("img"); im.alt = ""; im.setAttribute("data-img", o.w.img); putPic(im, o.w.img); b.appendChild(im); var lb = el("span", "rp-plab", o.t); lb.setAttribute("lang", "es"); b.appendChild(lb); }
+        else { b.appendChild(el("span", "rp-lk", String(k + 1))); var tx = el("span", "", o.t); tx.setAttribute("lang", "es"); b.appendChild(tx); }
+        b._o = o;
+        b.addEventListener("click", function(){
+          if (S0.answered) return;
+          Array.prototype.forEach.call(lopts.children, function(x){ x.disabled = true; if (x._o.ok) x.classList.add("right"); });
+          if (o.ok){ quizzes[0].put(tp.id, o.t, "ok"); quizzes[0].redraw([tp.id]); S0.result("ok", ""); }
+          else { b.classList.add("wrong"); S0.result("bad", "You chose: «" + o.t + "»"); }
+        });
+        lopts.appendChild(b);
+      });
+      var tb = el("p", "rp-big", wt.es); tb.setAttribute("lang", "es"); tb.appendChild(sayBtn(wt.es)); back.appendChild(tb);
+      back.appendChild(el("p", "rp-big en", wt.en));
+      if (tit.w) back.appendChild(el("p", "small rp-pnote", tit.w));
+      if (wt.ur){ var tu = el("p", "rp-ur ur", wt.ur); tu.setAttribute("lang", "ur"); tu.setAttribute("dir", "rtl"); back.appendChild(tu); }
+      S0.speak = wt.es;
     } else if (type === "prac"){
       var wq = card.w, pr = qi.pr, pli = el("li"), pol = el("ol", "items hx-items rp-prac");
       box.classList.add("rp-learn");
@@ -4322,7 +4391,7 @@ html.hx-on .bnav{display:none!important}
       var go = el("button", "btn rp-cont " + (fresh ? "new" : s === "bad" ? "bad" : "ok"), "Continuar"); go.type = "button";
       go.addEventListener("click", function(){ S0.grade(g); }); ctl.appendChild(go);
       if (s === "ok"){ var ez = el("button", "btn ghost", "Fue fácil"); ez.type = "button"; ez.addEventListener("click", function(){ S0.grade(3); }); ctl.appendChild(ez); }
-      else if (!S0.gaveUp && S0.type !== "lmc" && !(S0.type === "prac" && qn.pr && qn.pr.it.t !== "type")) { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ if (S0.type === "prac" && qn.pr){ quizzes[0].setOk(qn.pr.id); if (typeof hubUnmiss === "function") hubUnmiss(quizzes[0], qn.pr.id); quizzes[0].redraw([qn.pr.id]); } S0.grade(2); }); ctl.appendChild(mine); }
+      else if (!S0.gaveUp && S0.type !== "lmc" && S0.type !== "ptap" && !(S0.type === "prac" && qn.pr && qn.pr.it.t !== "type")) { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ if (S0.type === "prac" && qn.pr){ quizzes[0].setOk(qn.pr.id); if (typeof hubUnmiss === "function") hubUnmiss(quizzes[0], qn.pr.id); quizzes[0].redraw([qn.pr.id]); } S0.grade(2); }); ctl.appendChild(mine); }
       S0.cont = function(){ S0.grade(g); };
       if (RP.cfg.auto === "on" && TTS && S0.speak) say(S0.speak);
       setTimeout(function(){ try { go.focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -4337,9 +4406,9 @@ html.hx-on .bnav{display:none!important}
       nx.addEventListener("click", S0.next);
       if (RP.cfg.auto === "on" && TTS) setTimeout(function(){ if (rpSession === S0 && S0.q[S0.i] === qi) say(card.w.es); }, 250);
       setTimeout(function(){ try { nx.focus({ preventScroll: true }); } catch (e) {} }, 30);
-    } else if (type === "lmc"){
+    } else if (type === "lmc" || type === "ptap"){
       front.appendChild(lopts);           /* in the card, so the marks stay after the answer */
-      ctl.appendChild(el("p", "small rp-keys", "Keys: 1 2 3 choose."));
+      ctl.appendChild(el("p", "small rp-keys", type === "ptap" ? "Keys: 1 2 3 4 choose." : "Keys: 1 2 3 choose."));
     } else if (type === "think"){
       var show = el("button", "btn rp-show", "Mostrar la respuesta"); show.type = "button"; ctl.appendChild(show);
       S0.reveal = function(){
@@ -4565,7 +4634,7 @@ html.hx-on .bnav{display:none!important}
     if (tg === "BUTTON" || tg === "A") return;
     if (rpSession.type === "show"){ if ((e.key === " " || e.key === "Enter") && rpSession.next){ e.preventDefault(); rpSession.next(); } return; }
     if (rpSession.type === "prac" && !rpSession.answered && /^[1-4]$/.test(e.key)){ var pbx = document.querySelectorAll("#rp .rp-prac .opt:not([disabled])")[+e.key - 1]; if (pbx){ e.preventDefault(); pbx.click(); } return; }
-    if (rpSession.type === "lmc" && !rpSession.answered && /^[1-4]$/.test(e.key)){ var lb = document.querySelector('#rp .rp-lopt[data-k="' + e.key + '"]'); if (lb){ e.preventDefault(); lb.click(); } return; }
+    if ((rpSession.type === "lmc" || rpSession.type === "ptap") && !rpSession.answered && /^[1-4]$/.test(e.key)){ var lb = document.querySelector('#rp .rp-lopt[data-k="' + e.key + '"]'); if (lb){ e.preventDefault(); lb.click(); } return; }
     if (rpSession.type === "think"){
       if ((e.key === " " || e.key === "Enter") && !rpSession.shown && rpSession.reveal){ e.preventDefault(); rpSession.reveal(); }
       else if (rpSession.shown && (rpSession.quick ? /^[12]$/ : /^[1-4]$/).test(e.key)){ e.preventDefault(); rpSession.grade(rpSession.quick ? (e.key === "1" ? 0 : 2) : +e.key - 1); }
