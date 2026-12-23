@@ -1065,6 +1065,29 @@ html.hx-on .bnav{display:none!important}
 .hub-tlt span{font-size:.85rem;color:var(--muted)}
 .hub-hoy>.btn,.hub-card>.btn{width:100%}
 
+/* the rule before a Práctica set (23 Dec 2026) */
+.hx-rule{line-height:1.55}
+.hx-rule h3{font:700 1.2rem/1.3 var(--f-display);margin:18px 0 10px;color:var(--ink)}
+.hx-rule h3:first-child{margin-top:0}
+.hx-rule .scroll{margin:0 0 12px}
+.hx-rbox{margin:16px 0 0;scroll-margin-top:70px}
+.hx-rbtn{min-height:44px;padding:0}
+.hx-rbd{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.hx-rbd[hidden]{display:none}
+.hx-rbd .hx-rule+.hx-rule{margin-top:16px}
+.hx-rule table{width:100%}
+.hx-rule td,.hx-rule th{padding:7px 9px;line-height:1.4}
+@media (max-width:520px){.hx-rule td,.hx-rule th{padding:6px 7px;font-size:.92rem}}
+.hx-row{padding:9px 0;border-top:1px solid var(--line)}
+.hx-rows{margin:0 0 12px;border-bottom:1px solid var(--line)}
+.hx-row p{margin:0 0 3px}
+.hx-row .hx-rh{font-weight:700}
+.hx-rl{color:var(--muted);font-size:.86rem}
+.hx-rm{font-weight:400;color:var(--muted)}
+.hx-rule table.hx-tight td,.hx-rule table.hx-tight th{padding:6px 4px;font-size:.82rem;overflow-wrap:break-word}
+.hx-row .hx-rh b,.hx-row .hx-rh strong{font-weight:inherit}
+.hx-rows>.hx-rl{margin:0 0 6px}
+
 </style>
 
 <div class="wrap head">
@@ -5642,6 +5665,411 @@ html.hx-on .bnav{display:none!important}
   function hubUnmiss(q, id){ var k = "q:" + q.prefix + id; if (RP.mq[k]){ delete RP.mq[k]; delete RP.srs[k]; RP.cleared = (RP.cleared || 0) + 1; rpSave(); } }
 
   /* ---------- Práctica in short rounds: one question per screen, saved like the worksheet ---------- */
+  /* ---------- the rule first (Ali, 23 Dec 2026) ----------
+     A Práctica set opens with its rule from Reglas as short cards, then the questions; afterwards "Ver la regla" shows it on demand.
+     RT: short name → [start of the Regla topic title, one of its lecture tags]. RULES: set id → parts of a Regla topic: "topic" = all of it, "topic|a|b" = only these parts; #n = the n-th block of the topic,
+     anything else = the start of a sub-section heading; ">0,2" keeps only these blocks of a section, "@0,3" only these list items or rows. Vocabulary and dialogue sets have no rule. */
+  var RT = { hay: ["Hay, estar, ser y tener", "L37"], obl: ["Obligación", "L37"], sal: ["La salud", "L39"], fec: ["La fecha", "L39"], gus: ["Verbos como gustar", "L39"], med: ["En la consulta", "L40"], sen: ["Los cinco sentidos", "L40"], pod: ["El verbo poder", "L41"],
+    pre: ["Verbos en presente", "L41"], hac: ["El verbo hacer", "L42"], tie: ["Hablar del tiempo", "L42"], fre: ["Adverbios de frecuencia", "L43"], irr: ["Verbos irregulares: yo", "L43"], ref: ["Verbos reflexivos", "L44"], com: ["Las comidas", "L46"], ir: ["El verbo ir", "L47"],
+    se: ["Ser y estar", "L18"], ten: ["Tener", "L16"], rep: ["Ser, estar y tener", "L25"], lug: ["Preposiciones de lugar", "L25"], pcr: ["El presente", "L26"], pos: ["Posesivos", "L27"], iv: ["Ir, venir", "L28"],
+    dem: ["Demostrativos", "L30"], par: ["Sustantivo, adjetivo", "L31"], cmp: ["Comparativos", "L31"], muy: ["Muy, mucho", "L33"], opu: ["Adjetivos opuestos", "L33"], tda: ["De compras", "L34"], prc: ["Precios", "L35"],
+    pro: ["Pronombres personales", "L13"], ord: ["Números ordinales", "L14"], g: ["Gustar y los", "L14"], art: ["Artículos", "L8"], des: ["Describir a una", "L23"],
+    gen: ["Masculino", "L5"], plu: ["Plurales", "L5"], con: ["Concordancia", "L1"], preg: ["Preguntas", "L3"], num: ["Números", "L1"], hor: ["La hora", "L1"], abc: ["Alfabeto", "L1"], dia: ["Días", "L2"] };
+  var RULES = {
+    l37s02: ["hay|Ay, hay"], l37s04: ["hay|#0|#1"], l37s06: ["hay|Ser, estar"], l37s08: ["hay|Describir"], l37s09: ["hay|Hay: forma"], l37s10: ["hay|Hay: forma"], l37s15: ["hay|Hay o"], l37s17a: ["hay|Hay o"],
+    l37s18a: ["hay|Ser, estar"], l37s18b: ["hay|#0"], l37s19a: ["hay|Ser, estar"], l38s02: ["hay|Ser, estar"],
+    l38s03: ["obl|#0|#2"], l38s07: ["obl|#0|#2"], l38s08: ["obl|#0|#1"], l38s14: ["obl|#0|#1"], l38s15: ["obl|#2|#1"],
+    l39s02: ["fec"], l39s03: ["sal|El verbo doler"], l39s05: ["sal|El verbo doler"], l39s07: ["sal|El verbo doler"], l39s08: ["sal|El verbo doler"], l39s13: ["sal|Tener, estar"], l39s18: ["sal|Tener, estar"], l39s20: ["gus"],
+    l40s02: ["med|Estar y tener"], l40s03: ["med|Me he|Estar y tener"], l40s20: ["sen"], l40a: ["med|¿Desde|El médico"], l40b: ["med|¿Desde|El médico"],
+    l41s04: ["pod"], l41s05: ["pod"], l41s08a: ["pre|Verbos irregulares"], l41s09: ["pre|Verbos regulares"], l41s11: ["pre|Verbos regulares"], l41s13: ["med|El médico|Instrucciones"], l41s18: ["med|El médico|Estar y tener"], l41a: ["med|¿Desde|El médico"],
+    l42s04: ["hac|#0|1."], l42s06: ["hac|3."], l42s08: ["hac|#0|#1"], l42s09: ["tie|#0"], l42s13: ["tie|#1"], l42s15: ["tie|#1|#2"],
+    l43s03: ["fre|#0|#1"], l43s04: ["fre|#1|#2"], l43s06: ["fre|#2"], l43s07: ["fre|#1|#2"], l43s10a: ["pre|Verbos regulares"], l43s10c: ["pre|Verbos regulares"], l43s12: ["irr|1."], l43s14: ["irr|2."], l43s19: ["irr|2."],
+    l44s02: ["ref|#0|1."], l44s04: ["ref|2."], l44s05: ["ref|3."], l44s11: ["ref|1.|4."], l44s16: ["ref|5.|4."], l44s18: ["ref|5.|7."], l44s18b: ["ref|7.|4."],
+    l45s04: ["ref|5.|4."], l45s09: ["ref|1.|4."], l45s11: ["ref|1.|4."], l45s12: ["ref|1.|6."],
+    l46s02: ["com"], l46s15: ["pre|Verbos regulares"],
+    l47s05a: ["ir|1."], l47s05b: ["ir|1.|2."], l47s09: ["ir|4."], l47s12: ["ir|4."], l47s13: ["ir|2.|3."],
+    /* 25–36 */
+    l25s3: ["se|Estar>0,1"],
+    l25s4: ["se|Ser>0|Estar>0|Ser o>0"],
+    l25s5: ["se|Ser>0|Estar>0|Ser o>0"],
+    l25s6: ["se|Ser>0|Estar>0|Ser o>0"],
+    l25s7: ["rep|#1|#2"],
+    l36s02: ["rep|#1|#2"],
+    l36s03: ["rep|#1|#2"],
+    l29s13t: ["ten|#0|#1"],
+    l25con: ["lug|#2|#3@0"],
+    l25chi: ["lug|#2|#3@0"],
+    l25per: ["lug|#2|#3@0"],
+    l25bed: ["lug|#2|#3@0"],
+    l25bed3: ["lug|#2|#3@0"],
+    l25liv: ["lug|#2|#3@0"],
+    l25liv2: ["lug|#2|#3@0"],
+    hw25gato: ["lug|#2|#3@0"],
+    l36s05: ["lug|#2|#3@0"],
+    hw25re: ["lug|#3@0,1,2,3"],
+    l36s04: ["lug|#2|#3@5"],
+    l26s5: ["pcr|Verbos regulares>0,1"],
+    l26s6: ["pcr|Verbos regulares>0,1"],
+    l26s7: ["pcr|Verbos regulares>0,1"],
+    l26s10: ["pcr|Verbos regulares>0,1"],
+    l26s11: ["pcr|Verbos regulares>0,1"],
+    l26s12: ["pcr|Verbos regulares>0,1"],
+    l30ar: ["pcr|Verbos regulares>0,1"],
+    l30ar2: ["pcr|Verbos regulares>0,1"],
+    l30er: ["pcr|Verbos regulares>0,1"],
+    l30er2: ["pcr|Verbos regulares>0,1"],
+    l30ir: ["pcr|Verbos regulares>0,1"],
+    l30ir2: ["pcr|Verbos regulares>0,1"],
+    l36s07: ["pcr|Verbos regulares>0,1"],
+    l26conj: ["pcr|Verbos regulares>0,1"],
+    l26s16: ["pcr|Verbos regulares>1,7"],
+    l30s13: ["pcr|Verbos irregulares>0,1"],
+    l30conj: ["pcr|Verbos irregulares>0,1"],
+    l30s15: ["pcr|Verbos irregulares>1|Verbos irregulares>2@0,1,2,3"],
+    l30s14: ["pcr|Verbos irregulares>1|Verbos irregulares>2@0,1,2,3"],
+    l27s5: ["pos|Posesivos: mi>0,1"],
+    l27s6: ["pos|Posesivos: mi>0,1"],
+    l27s7: ["pos|Posesivos: mi>0,1"],
+    l27s8: ["pos|Posesivos: mi>0,1"],
+    l27s8b: ["pos|Posesivos: mi>0,1"],
+    l28s7: ["pos|Posesivos: mi>0,1"],
+    l28s8: ["pos|Posesivos: mi>0,1"],
+    l28s9: ["pos|Posesivos: mi>0,1"],
+    l28s13: ["pos|Posesivos: mi>0,1"],
+    l28s15: ["pos|Posesivos: mi>0,1"],
+    l36s10: ["pos|Posesivos: mi>0,1"],
+    l28s6: ["pos|Posesivos: mi>1|Posesivos tónicos>0,1"],
+    l28s10: ["pos|Posesivos: mi>1|Posesivos tónicos>0,1"],
+    l28s12: ["pos|Posesivos: mi>1|Posesivos tónicos>0,1"],
+    l28s14: ["pos|Posesivos: mi>1|Posesivos tónicos>0,1"],
+    l36s09: ["pos|Posesivos: mi>1|Posesivos tónicos>0,1"],
+    l28s11: ["pos|Posesivos tónicos>0,1,2"],
+    hw26pos: ["pos|Posesivos tónicos>0,1,2"],
+    l29tab: ["iv|Ir:>0,2"],
+    l29s14: ["iv|Ir:>0,2"],
+    l29s12: ["iv|Ir:>0,2"],
+    l29dia: ["iv|Ir:>0,2"],
+    l29s13: ["iv|Ir:>0,2"],
+    l29ven: ["iv|Venir>0|Ir:>0"],
+    l29iv: ["iv|Venir"],
+    l36s16: ["iv|Venir"],
+    hw29: ["iv|Venir"],
+    l28en: ["iv|Medios>0,1"],
+    l29prep: ["iv|Ir:>1"],
+    l30s7: ["dem|#0|#1"],
+    l30s8a: ["dem|#0|#1"],
+    l30s8b: ["dem|#0|#1"],
+    l30s9: ["dem|#0|#1"],
+    hw30dem: ["dem|#0|#1"],
+    l30dem: ["dem|#1|#3"],
+    l36dem: ["dem|#1|#3"],
+    l31s4: ["par|Sustantivo"],
+    l31s4v: ["par|Sustantivo"],
+    l31s5: ["par|Sustantivo"],
+    l31s6: ["par|Sustantivo"],
+    l31tipo: ["par|Adverbios>0,1"],
+    l31s8: ["par|Adverbios>0,1"],
+    l31s9: ["par|Adverbios>0,1"],
+    l31mente: ["par|Adverbios>2"],
+    l31s13: ["cmp|Comparativos: más>0"],
+    l31s16: ["cmp|Comparativos: más>0"],
+    l31cmp: ["cmp|Comparativos: más>0"],
+    l32s11: ["cmp|Comparativos: más>0"],
+    l32s14: ["cmp|Comparativos: más>0@2,3"],
+    hw32ur: ["cmp|Comparativos: más>0"],
+    l32s4: ["cmp|Comparativos: más>1,2"],
+    l32s12: ["cmp|Comparativos: más>1,2"],
+    l32ej: ["cmp|Comparativos: más>0,1"],
+    l32s7: ["cmp|Comparativos: más>0|Comparativos irregulares>0"],
+    l32s10: ["cmp|Comparativos: más>0|Comparativos irregulares>0"],
+    l32s13: ["cmp|Comparativos: más>0|Comparativos irregulares>0"],
+    hw32comp: ["cmp|Comparativos: más>0|Comparativos irregulares>0"],
+    l36comp: ["cmp|Comparativos irregulares"],
+    l33cuant: ["muy|Mucho, poco"],
+    l33cuant2: ["muy|Mucho, poco"],
+    l33muy: ["muy|Muy o mucho"],
+    l33s6: ["muy|Muy o mucho"],
+    l33s8: ["muy|Muy o mucho"],
+    l33s9: ["muy|Muy o mucho"],
+    l33s10: ["muy|Muy o mucho"],
+    l33s11: ["muy|Muy o mucho"],
+    hw33muy: ["muy|Muy o mucho"],
+    l33op: ["opu"],
+    l33s18: ["opu"],
+    l33s17: ["opu"],
+    l36op: ["opu"],
+    l34tiendas: ["tda|Las tiendas"],
+    l34s23: ["tda|Las tiendas"],
+    l36s30: ["tda|Las tiendas"],
+    l34frases: ["tda|En la tienda>0"],
+    l34s26: ["tda|En la tienda>0"],
+    l34s27: ["tda|En la tienda>0"],
+    l34s28: ["tda|En la tienda>0"],
+    l34lo: ["tda|En la tienda>1"],
+    l35s3: ["prc|Los precios>0"],
+    l35valer: ["prc|Los precios>1,2"],
+    l35caro: ["prc|Los precios>1,2"],
+    l35medidas: ["prc|Medidas"],
+    l35s7: ["prc|Cantidades"],
+    l35compra: ["prc|Cantidades"],
+    /* 13–24 */
+    l13s7: ["pro|#1>2,3"],
+    l13s11a: ["pro|#1>2,3"],
+    l13s11b: ["pro|#1>2,3"],
+    l13s12: ["pro|#1>2,3"],
+    l13s13: ["pro|#1>2,3"],
+    l13s14: ["pro|#1>2,3"],
+    l13s15: ["pro|#1>2,3"],
+    l13s16: ["pro|#1>2,3"],
+    l13s17: ["pro|#1>2,3"],
+    l13s10: ["pro|#1>2,3"],
+    hw18: ["pro|#1>2,3"],
+    l14s6: ["ord"],
+    l14ord: ["ord"],
+    l14s14: ["g|#0|#1@0,4"],
+    l14s15: ["g|#0|#1@0,4"],
+    l14s16: ["g|#0|#1@0,4"],
+    l14s17a: ["g|#0|#1@0,4"],
+    l14s17b: ["g|#0|#1@0,4"],
+    l15s5: ["g|#0|#1@0,4"],
+    l15s6: ["g|#0|#1@0,4"],
+    l15s7: ["g|#0|#1@0,4"],
+    l15s8: ["g|#0|#1@0,4"],
+    l15s9a: ["g|#0|#1@0,4"],
+    l15s9b: ["g|#0|#1@0,4"],
+    hw15: ["g|#0|#1@0,4"],
+    l15s18a: ["g|#0|#1@0,2,3"],
+    l15s18b: ["g|#0|#1@0,2,3"],
+    l15s19: ["g|#0|#1@0,2,3"],
+    l17s3: ["g|#0|#1@0,2,3"],
+    l17s4: ["g|#0|#1@0,2,3"],
+    l17s6a: ["g|#0|#1@0,2,3"],
+    l17s6b: ["g|#0|#1@0,2,3"],
+    l17s6c: ["g|#0|#1@0,2,3"],
+    molestar: ["g|#0|#1@0,2,3"],
+    l24class: ["g|#4"],
+    l16s6: ["ten|#0|#2"],
+    l16s7: ["ten|#0|#2"],
+    l16s9: ["ten|#0|#2"],
+    l17s8: ["ten|#0|#2"],
+    l22s10b: ["ten|#0|#2"],
+    l24s10a: ["ten|#0|#2"],
+    l24s10b: ["ten|#0|#2"],
+    l16s8: ["ten|#0|#1"],
+    tenerexp: ["ten|#0|#1"],
+    l17s16: ["art|#1>3,5"],
+    l17s17: ["art|#1>3,5"],
+    l17s18a: ["art|#1>3,5"],
+    l17s18b: ["art|#1>3,5"],
+    l19s3: ["art|#1>3,5"],
+    l24s14: ["art|#1>3,5"],
+    l18s7: ["se|Ser>0,1"],
+    l18s8: ["se|Ser>0,1"],
+    l18s9a: ["se|Ser>0,1"],
+    l18s9b: ["se|Ser>0,1"],
+    l18s10: ["se|Ser>0,1"],
+    l18s12: ["se|Ser>0,1"],
+    l19s5: ["se|Ser>0,1"],
+    l19s6: ["se|Ser>0,1"],
+    l21s3a: ["se|Ser>0,1"],
+    l22s10a: ["se|Ser>0,1"],
+    l19s14: ["se|Estar>0,1"],
+    l19s15: ["se|Estar>0,1"],
+    l19s16e: ["se|Estar>0,1"],
+    l19s16f: ["se|Estar>0,1"],
+    l21s3b: ["se|Estar>0,1"],
+    l20s4: ["se|Estar>0,1"],
+    l24s19: ["se|Estar>0,1"],
+    l20s10: ["se|Ser>0|Estar>0|Ser o>0"],
+    l20s11: ["se|Ser>0|Estar>0|Ser o>0"],
+    l20s12: ["se|Ser>0|Estar>0|Ser o>0"],
+    l20s13: ["se|Ser>0|Estar>0|Ser o>0"],
+    l21s2: ["se|Ser>0|Estar>0|Ser o>0"],
+    l21s3c: ["se|Ser>0|Estar>0|Ser o>0"],
+    l21s4a: ["se|Ser>0|Estar>0|Ser o>0"],
+    l21s4b: ["se|Ser>0|Estar>0|Ser o>0"],
+    l21s5: ["se|Ser>0|Estar>0|Ser o>0"],
+    l21s5t: ["se|Ser>0|Estar>0|Ser o>0"],
+    l22s8: ["se|Ser>0|Estar>0|Ser o>0"],
+    l22s10c: ["se|Ser>0|Estar>0|Ser o>0"],
+    l23s6: ["se|Ser>0|Estar>0|Ser o>0"],
+    hw19: ["se|Ser>0|Estar>0|Ser o>0"],
+    l22adj: ["se|Ser o>3"],
+    l22s11: ["ten|#0", "rep|#1"],
+    l23s2: ["ten|#0", "rep|#1"],
+    l23s3: ["ten|#0", "rep|#1"],
+    l23s4: ["ten|#0", "rep|#1"],
+    l23s5: ["ten|#0", "rep|#1"],
+    l24s20: ["ten|#0", "rep|#1"],
+    descfaces: ["des"],
+    l23desc: ["des"],
+    l24precios: ["prc|Los precios>1,2@0,1"],
+    /* 1–12 */
+    "ap-art": ["gen|#0|#1@0,1"],
+    "ap-plu": ["plu|#0@0,2,3,4,5"],
+    "ap-num": ["num"],
+    "ap-hor": ["hor|#2"],
+    "ap-pro": ["gen|#1@0,2"],
+    "ap-pre": ["preg|#0|#2"],
+    "ap-abc": ["abc"],
+    "ap-dia": ["dia|#0@0,1,2,3,4,5,6,9,10,11,12,13"],
+    "ap-adj": ["con|#0@0,1,2", "plu|#0@0,2"]
+  };
+  var RSEEN = hubGet("a1-lec136-rseen", {});
+  function hubToday(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function hubRule(id){   /* the blocks of a set's rule, copied from Reglas: { t: topic, h: heading, n: node } */
+    var spec = RULES[id]; if (!spec) return [];
+    var blocks = [];
+    spec.forEach(function(sp){
+      var a = sp.split("|"), key = RT[a[0]], parts = a.slice(1), tp = null, lec = /^l(\d+)/.exec(id), rng = key[1];
+      Array.prototype.forEach.call(document.querySelectorAll("#t-reglas details.topic, #t-numeros details.topic"), function(d){ var t = d.querySelector("summary span"); if (!tp && t && t.textContent.trim().indexOf(key[0]) === 0 && (!rng || d.querySelector("summary").textContent.indexOf(rng) > 0)) tp = d; });
+      if (!tp) return;
+      var title = tp.querySelector("summary span").textContent.trim(), kids = Array.prototype.slice.call(tp.querySelector(".tbody").children);
+      function push(n, h){
+        var c = n.cloneNode(true); c.removeAttribute("id"); c.style.display = "";
+        Array.prototype.forEach.call(c.querySelectorAll("[id]"), function(x){ x.removeAttribute("id"); });
+        Array.prototype.forEach.call(c.querySelectorAll("button"), function(x){ x.remove(); });
+        if (c.textContent.trim()) hubPrep(c).forEach(function(x){ blocks.push({ t: title, h: h, n: x }); });
+      }
+      function sub(d){ var sm = d.querySelector("summary"), h = sm.textContent.trim().replace(/^\d+\.\s*/, ""); Array.prototype.forEach.call(d.children, function(c){ if (c === sm) return; if (c.classList.contains("tbody") || (c.tagName === "DIV" && !c.classList.contains("scroll"))) Array.prototype.forEach.call(c.children, function(x){ push(x, h); }); else push(c, h); }); }
+      if (!parts.length) kids.forEach(function(n){ if (n.tagName === "DETAILS") sub(n); else push(n, title); });
+      parts.forEach(function(pt){
+        var it = pt.split("@")[1], ch = pt.split("@")[0].split(">")[1], ref = pt.split("@")[0].split(">")[0], n = null, h = title, from = blocks.length;
+        if (ref.charAt(0) === "#") n = kids[+ref.slice(1)];
+        else n = kids.filter(function(k){ return k.tagName === "DETAILS" && k.querySelector("summary").textContent.trim().indexOf(ref) === 0; })[0];
+        if (!n) return;
+        if (n.tagName === "DETAILS") h = n.querySelector("summary").textContent.trim().replace(/^\d+\.\s*/, "");
+        if (ch != null){
+          var cs = Array.prototype.filter.call(n.children, function(c){ return c.tagName !== "SUMMARY"; });
+          if (cs.length === 1 && cs[0].tagName === "DIV" && !cs[0].classList.contains("scroll")) cs = Array.prototype.slice.call(cs[0].children);
+          ch.split(",").forEach(function(i){ if (cs[+i]) push(cs[+i], h); });
+        } else if (n.tagName === "DETAILS") sub(n); else push(n, h);
+        if (it != null){ var ok = {}; it.split(",").forEach(function(i){ ok[i] = 1; }); blocks.slice(from).forEach(function(b){ var tb = b.n.querySelector("tbody"); Array.prototype.slice.call((tb || b.n).children).forEach(function(x, i){ if (!ok[i]) x.remove(); }); }); }
+      });
+    });
+    return blocks;
+  }
+  /* tables that need another shape in a card: a sideways table is turned; a cell that spans every row goes below the table */
+  function hubPrep(n){
+    var tb = n.tagName === "TABLE" ? n : n.querySelector && n.querySelector("table"); if (!tb) return [n];
+    var rows = Array.prototype.slice.call(tb.rows);
+    if (rows.length > 1 && rows[0].cells.length >= 7 && !tb.querySelector("[colspan],[rowspan]")){
+      var t = document.createElement("table"), b = document.createElement("tbody"); t.className = tb.className; t.appendChild(b);
+      for (var c = 0; c < rows[0].cells.length; c++){ var tr = document.createElement("tr"); rows.forEach(function(rw){ var td = document.createElement("td"); if (rw.cells[c]) td.innerHTML = rw.cells[c].innerHTML; tr.appendChild(td); }); b.appendChild(tr); }
+      var w = el("div", "scroll"); w.appendChild(t); return [w];
+    }
+    var body = tb.tBodies[0], first = body && body.rows[0], out = [n];
+    if (first && body.rows.length > 1){
+      Array.prototype.slice.call(first.cells).forEach(function(c){
+        if (c.rowSpan < body.rows.length) return;
+        var i = c.cellIndex, h = tb.tHead && tb.tHead.rows[0] && tb.tHead.rows[0].cells[i], q = el("p");
+        if (h){ q.appendChild(el("b", "", h.textContent.trim().replace(/^\+\s*/, "+ ") + ": ")); h.remove(); }
+        Array.prototype.slice.call(c.childNodes).forEach(function(x){ q.appendChild(x); }); c.remove(); out.push(q);
+      });
+    }
+    return out;
+  }
+  /* a table that is too wide for the card, or has long texts in three columns or more, becomes one entry per row */
+  function hubFitTable(n, host){
+    var tb = n.tagName === "TABLE" ? n : n.querySelector("table"); if (!tb) return n;
+    host.appendChild(n);
+    var h4 = tb.tHead && tb.tHead.rows[0] && tb.tHead.rows[0].cells;
+    if (h4 && h4.length === 4 && h4[0].textContent === h4[2].textContent && h4[1].textContent === h4[3].textContent && !tb.querySelector("[colspan],[rowspan]")){   /* two tables side by side → one below the other */
+      var more = [];
+      Array.prototype.forEach.call(tb.tBodies[0].rows, function(r){ var t2 = document.createElement("tr"); t2.appendChild(r.cells[2]); t2.appendChild(r.cells[2]); if (t2.textContent.trim()) more.push(t2); });
+      more.forEach(function(x){ tb.tBodies[0].appendChild(x); }); h4[3].remove(); h4[2].remove();
+    }
+    var rows = Array.prototype.slice.call(tb.rows), head = tb.tHead && tb.tHead.rows[0] ? Array.prototype.map.call(tb.tHead.rows[0].cells, function(c){ return c.textContent.trim(); }) : null;
+    var body = rows.filter(function(r){ return !tb.tHead || r.parentNode !== tb.tHead; }), cols = body[0] ? body[0].cells.length : 0, len = 0, cells = 0;
+    body.forEach(function(r){ Array.prototype.forEach.call(r.cells, function(c, k){ if (k){ len += c.textContent.trim().length; cells++; } }); });
+    var wide = tb.scrollWidth > host.clientWidth + 1, avg = len / Math.max(1, cells), longt = cols >= 3 && host.clientWidth < 480 && avg > 24;
+    n._grid = avg <= 16 && body.length <= 7;
+    if (cols >= 4 && avg <= 16 && host.clientWidth < 480) tb.classList.add("hx-tight"), wide = tb.scrollWidth > host.clientWidth + 1;
+    else if (wide && avg <= 16){ tb.classList.add("hx-tight"); wide = tb.scrollWidth > host.clientWidth + 1; }
+    if (wide) tb.classList.remove("hx-tight");
+    var spans = body.some(function(r){ return Array.prototype.some.call(r.cells, function(c){ return c.colSpan > 1 || c.rowSpan > 1; }); });
+    host.removeChild(n);
+    if ((!wide && !longt) || spans || cols < 2) return n;
+    var out = el("div", "hx-rows"), forms = avg <= 16 && cols >= 4;   /* a table of forms: the forms on one line */
+    if (forms && head) out.appendChild(el("p", "hx-rl", head.slice(1).filter(Boolean).join(" · ")));
+    body.forEach(function(r){
+      var d = el("div", "hx-row");
+      if (forms){
+        d.appendChild(el("p", "hx-rh", r.cells[0].textContent.trim())); var fl = el("p"); fl.lang = "es";
+        Array.prototype.slice.call(r.cells, 1).forEach(function(c, k){ if (!c.textContent.trim()) return; if (fl.firstChild) fl.appendChild(document.createTextNode(" · ")); Array.prototype.slice.call(c.cloneNode(true).childNodes).forEach(function(x){ fl.appendChild(x); }); });
+        d.appendChild(fl); out.appendChild(d); return;
+      }
+      Array.prototype.forEach.call(r.cells, function(c, k){
+        if (!c.textContent.trim()) return;
+        if (k === 1 && d.firstChild && head && /^(english|use|uso|meaning|becomes|say)\b/i.test(head[1]) && !c.querySelector("br") && (d.firstChild.textContent + c.textContent).length <= 36){ d.firstChild.appendChild(el("span", "hx-rm", " · " + c.textContent.trim())); return; }
+        var q = el("p", k ? "" : "hx-rh");
+        if (k && head && head[k]) q.appendChild(el("span", "hx-rl", head[k] + ": "));
+        Array.prototype.slice.call(c.cloneNode(true).childNodes).forEach(function(x){ q.appendChild(x); }); if (c.lang) q.lang = c.lang;
+        d.appendChild(q);
+      });
+      out.appendChild(d);
+    });
+    return out;
+  }
+  function hubParts(n){   /* the pieces a block may be cut into, and an empty copy to hold some of them */
+    var tb = n.tagName === "TABLE" ? n : n.querySelector && n.querySelector("table"), list = null;
+    if (tb && tb.tBodies[0]) list = Array.prototype.slice.call(tb.tBodies[0].rows);
+    else if (/^(UL|OL|DL)$/.test(n.tagName) || n.classList.contains("hx-rows")) list = Array.prototype.slice.call(n.children);
+    if (!list || list.length < 2 || n.classList.contains("abc") || (tb && tb.querySelector("[rowspan]"))) return null;
+    return { list: list, shell: function(){ var c = n.cloneNode(true), box = tb ? (c.tagName === "TABLE" ? c : c.querySelector("table")).tBodies[0] : c; box.textContent = ""; return { n: c, box: box }; } };
+  }
+  function hubCards(id, body){   /* cards that fit the screen, cut only between rows or list items */
+    var host = el("div", "hx-rule"); host.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + Math.max(260, body.clientWidth || 328) + "px"; body.appendChild(host);
+    var limit = Math.max(400, Math.min(660, window.innerHeight - 215)), cards = [], cur = null;
+    function fresh(t){ cur = { t: t, el: el("div", "hx-rule"), last: null }; cards.push(cur); }
+    function height(c){ host.textContent = ""; host.appendChild(c.el); var h = host.offsetHeight; host.removeChild(c.el); return h; }
+    function add(b, n){ var hd = null; if (cur.last !== b.h){ hd = el("h3", "", b.h); cur.el.appendChild(hd); } cur.el.appendChild(n); var old = cur.last; cur.last = b.h; return function(){ n.remove(); if (hd) hd.remove(); cur.last = old; }; }
+    hubRule(id).forEach(function(b){
+      var n = hubFitTable(b.n, host);
+      if (!cur || (cur.t !== b.t && height(cur) > limit * .4)) fresh(b.t);
+      var undo = add(b, n);
+      if (height(cur) <= limit) return;
+      undo();
+      var used = cur.el.firstChild ? height(cur) : 0, p = hubParts(n);
+      if (used){
+        var keep = cur, lead = cur.el.lastElementChild;   /* "…:" stays with what it introduces */
+        if (lead && lead.tagName === "P" && /:\s*$/.test(lead.textContent) && cur.last === b.h && cur.el.children.length > 2){ var lh0 = lead.previousElementSibling; lead.remove(); if (lh0.tagName === "H3") lh0.remove(); } else lead = null;
+        fresh(b.t); if (lead){ add(b, lead); used = 0; }
+        undo = add(b, n); var fits = height(cur) <= limit;
+        if (used && used < limit * .4){   /* the card before is short: keep the two together, or cut the new block into it */
+          undo(); cards.pop(); cur = keep; undo = add(b, n);
+          if (height(cur) <= limit * 1.1) return;
+          undo();
+          if (!p || n._grid){ cards.push(cur = { t: b.t, el: el("div", "hx-rule"), last: null }); undo = add(b, n); if (fits || !p) return; undo(); }
+        } else { if (fits || !p) return; undo(); if (used && used < limit * .55){ cards.pop(); cur = keep; } }
+      }
+      if (!p){ add(b, n); return; }
+      var sh = p.shell(); add(b, sh.n);
+      p.list.forEach(function(x){
+        sh.box.appendChild(x);
+        if (height(cur) > limit){
+          if (sh.box.children.length > 1){ sh.box.removeChild(x); fresh(b.t); sh = p.shell(); add(b, sh.n); sh.box.appendChild(x); }
+          else if (cur.el.children.length > 2){ sh.box.removeChild(x); sh.n.remove(); var lh = cur.el.lastElementChild; if (lh && lh.tagName === "H3") lh.remove(); fresh(b.t); sh = p.shell(); add(b, sh.n); sh.box.appendChild(x); }
+        }
+      });
+    });
+    for (var i = cards.length - 1; i > 0; i--){   /* no nearly empty card at the end of a rule */
+      var a = cards[i - 1], z = cards[i];
+      if (a.t === z.t && height(z) < 260 && height(a) + height(z) - 60 <= limit * 1.1){
+        var zh = z.el.firstElementChild, ah = a.el.querySelectorAll("h3"); if (zh && zh.tagName === "H3" && ah.length && ah[ah.length - 1].textContent === zh.textContent) zh.remove();
+        var al = a.el.lastElementChild, zf = z.el.firstElementChild, at = al && al.querySelector("tbody"), zt = zf && zf.querySelector("tbody");
+        if (al && zf && at && zt && al.textContent !== "" && at.rows[0].cells.length === zt.rows[0].cells.length && al.className === zf.className){ while (zt.rows[0]) at.appendChild(zt.rows[0]); zf.remove(); }
+        else if (al && zf && al.tagName === zf.tagName && al.className === zf.className && (/^(UL|OL)$/.test(al.tagName) || al.classList.contains("hx-rows"))){ while (zf.firstChild) al.appendChild(zf.firstChild); zf.remove(); }
+        while (z.el.firstChild) a.el.appendChild(z.el.firstChild); cards.splice(i, 1);
+      }
+    }
+    host.remove(); return cards;
+  }
+  function hubWhole(id, body){   /* the same rule in one piece, for "Ver la regla" */
+    var o = el("div", "hx-rule"), host = el("div", "hx-rule"), last = null; host.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + Math.max(230, (body.clientWidth || 328) - 30) + "px"; body.appendChild(host);
+    hubRule(id).forEach(function(b){ if (last !== b.h){ o.appendChild(el("h3", "", b.h)); last = b.h; } o.appendChild(hubFitTable(b.n, host)); });
+    host.remove(); return o;
+  }
   function hubRound(q, list, title, more){
     if (!list.length){ toast("Nothing left to answer here."); return; }
     var items = list.map(function(o){ return { set: o.set, i: o.i, it: o.set.items[o.i], id: o.set.id + "-" + o.i, g: o.g }; });
@@ -5652,7 +6080,12 @@ html.hx-on .bnav{display:none!important}
     fr.extra.appendChild(vt);
     function draw(){
       fr.clear(); fr.prog(k / items.length, (k + 1) + " / " + items.length);
-      var x = items[k];
+      var x = items[k], rule = q === HQ && !!RULES[x.set.id];
+      if (rule && !RSEEN[x.set.id]){
+        var rk = "r:" + RULES[x.set.id].join("+");   /* the same rule is not repeated on the same day */
+        if (RSEEN[rk] === hubToday()) RSEEN[x.set.id] = 1;
+        else { var cs = hubCards(x.set.id, fr.body); if (cs.length){ showRule(x.set, cs, 0); return; } }
+      }
       fr.body.appendChild(el("p", "hx-k", x.set.src || title));
       if (x.set.intro) fr.body.appendChild(el("p", "small hx-intro", x.set.intro));
       if (x.set.img && IMG[x.set.img] && !(x.it.img && IMG[x.it.img])) fr.body.appendChild(picture(x.set.img, "simg", "Picture for these questions (tap to enlarge)"));
@@ -5660,12 +6093,36 @@ html.hx-on .bnav{display:none!important}
       li._onAns = function(st){ answered(x, li, st); };
       q.draw(li, x.it, x.id);
       if (x.it.t === "type") fr.body.appendChild(hubKeys(function(){ return lastIn || li.querySelector("input:not([readonly])"); }));
+      if (rule) fr.body.appendChild(ruleBox(x.set.id));
       li.addEventListener("focusin", function(e){ if (e.target.tagName === "INPUT") lastIn = e.target; });
       setTimeout(function(){ var i0 = li.querySelector("input:not([readonly])"); if (i0) try { i0.focus({ preventScroll: true }); } catch (e) {} }, 40);
+    }
+    function showRule(set, rule, n){   /* the rule cards of a set, before its first question */
+      fr.clear(); fr.prog(k / items.length, "Regla " + (n + 1) + " / " + rule.length);
+      var h0 = rule[n].el.querySelector("h3"); fr.body.appendChild(el("p", "hx-k", h0 && h0.textContent === rule[n].t ? "Regla" : "Regla · " + rule[n].t));
+      fr.body.appendChild(rule[n].el);
+      var last = n + 1 >= rule.length;
+      function start(){ RSEEN[set.id] = 1; RSEEN["r:" + RULES[set.id].join("+")] = hubToday(); hubPut("a1-lec136-rseen", RSEEN); draw(); }
+      var nx = hubBtn("btn block", last ? "Empezar las preguntas" : "Siguiente", function(){ if (last) start(); else showRule(set, rule, n + 1); });
+      fr.foot.appendChild(nx);
+      if (n) fr.foot.appendChild(hubBtn("btn ghost block", "Atrás", function(){ showRule(set, rule, n - 1); }));
+      else if (!last) fr.foot.appendChild(hubBtn("btn ghost block", "Saltar la regla", start));
+      setTimeout(function(){ try { nx.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    }
+    function ruleBox(id){   /* "Ver la regla" under a question */
+      var d = el("div", "hx-rbox"), bd = el("div", "hx-rbd"); bd.hidden = true;
+      var b = hubBtn("linkbtn hx-rbtn", "Ver la regla", function(){ if (!bd.firstChild) bd.appendChild(hubWhole(id, fr.body)); bd.hidden = !bd.hidden; b.textContent = bd.hidden ? "Ver la regla" : "Ocultar la regla"; b.setAttribute("aria-expanded", String(!bd.hidden)); });
+      b.setAttribute("aria-expanded", "false"); d.appendChild(b); d.appendChild(bd); d._open = function(){ if (bd.hidden) b.click(); d.scrollIntoView({ block: "start", behavior: "smooth" }); };
+      return d;
     }
     function answered(x, li, st){
       res[k] = { x: x, st: st };
       fr.foot.textContent = "";
+      var rbx = fr.body.querySelector(".hx-rbox");
+      if (st.s !== "ok" && rbx && rbx.lastChild.hidden){   /* after a mistake the button moves to the foot until it is used */
+        rbx.hidden = true;
+        var rf = hubBtn("btn ghost hx-rfoot", "Ver la regla", function(){ rf.remove(); rbx.hidden = false; rbx._open(); }); fr.foot.appendChild(rf);
+      }
       if (st.s !== "ok" && x.it.t === "type"){
         var mine = hubBtn("btn ghost hx-mine", "Mi respuesta era correcta", function(){ q.setOk(x.id); hubUnmiss(q, x.id); res[k] = { x: x, st: { s: "ok" } }; li._onAns = null; q.draw(li, x.it, x.id); li._onAns = function(s2){ answered(x, li, s2); }; mine.remove(); go.className = "btn block hx-go ok"; toast("Marked as right."); });
         fr.foot.appendChild(mine);
@@ -6224,7 +6681,7 @@ html.hx-on .bnav{display:none!important}
   }
   function hubRefresh(){ if (hubCur) hubShow(hubCur); }
   if (hubRangeBox){ hubRangeBox.addEventListener("click", function(e){ if (e.target.closest("[data-set-range]")) setTimeout(function(){ if (hubCur === "lecciones"){ hubLx = 0; hubLecciones(); } }, 0); }); }
-  window.__a1.hub = { round: function(gid){ var g = PRACTICE.filter(function(x){ return x.id === gid; })[0]; if (g) hubGroupRound(HQ, g); }, lesson: function(n){ hubLx = n; show("lecciones", true); }, sim: hubSim, idx: hubIdx };
+  window.__a1.hub = { rules: RULES, sets: function(){ var o = []; PRACTICE.forEach(function(g){ g.sets.forEach(function(x){ o.push({ id: x.id, range: g.range }); }); }); return o; }, setRound: function(id){ PRACTICE.forEach(function(g){ g.sets.forEach(function(x){ if (x.id === id) hubSetRound(HQ, { g: g, s: x }); }); }); }, rule: hubCards, whole: hubWhole, ruleRange: function(id){ var r = "d"; PRACTICE.forEach(function(g){ g.sets.forEach(function(x){ if (x.id === id) r = g.range; }); }); return r; }, round: function(gid){ var g = PRACTICE.filter(function(x){ return x.id === gid; })[0]; if (g) hubGroupRound(HQ, g); }, lesson: function(n){ hubLx = n; show("lecciones", true); }, sim: hubSim, idx: hubIdx };
   hubShow(document.documentElement.getAttribute("data-cur") || "resumen");
 
 })();
