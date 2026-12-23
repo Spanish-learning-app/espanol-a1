@@ -1,7 +1,7 @@
 /* Español A1: works offline after the first visit. The page opens at once from the saved copy and is
    updated in the background (an update shows on the next open); pictures are kept once seen.
    Version names change with each build, so old copies are cleared. */
-var PAGE = "a1-page-54c5657565", PICS = "a1-pics-81097e350b";
+var PAGE = "a1-page-09961cd5f6", PICS = "a1-pics-v2";
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(PAGE).then(function(c){ return c.addAll(["./", "manifest.webmanifest", "icons/icon-192.png"].map(function(x){ return new Request(x, { cache: "reload" }); })); }).then(function(){ return self.skipWaiting(); }));
 });
@@ -22,7 +22,7 @@ self.addEventListener("fetch", function(e){
   }
   var pic = u.pathname.indexOf("/img/") >= 0;
   e.respondWith(caches.match(r).then(function(hit){
-    return hit || fetch(r).then(function(res){ if (res.ok){ var c = res.clone(); caches.open(pic ? PICS : PAGE).then(function(k){ k.put(r, c); }); } return res; });
+    return hit || fetch(r).then(function(res){ if (res.ok){ var c = res.clone(); caches.open(pic ? PICS : PAGE).then(function(k){ return (pic ? k.delete(r, { ignoreSearch: true }) : Promise.resolve()).then(function(){ return k.put(r, c); }); }); } return res; });
   }));
 });
 
