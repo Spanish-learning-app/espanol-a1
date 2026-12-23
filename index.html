@@ -1087,6 +1087,10 @@ html.hx-on .bnav{display:none!important}
 .hx-rule table.hx-tight td,.hx-rule table.hx-tight th{padding:6px 4px;font-size:.82rem;overflow-wrap:break-word}
 .hx-row .hx-rh b,.hx-row .hx-rh strong{font-weight:inherit}
 .hx-rows>.hx-rl{margin:0 0 6px}
+/* a question: only the number sits in the narrow column, however many parts the question has (picture, text, answer, feedback) */
+.item>*{grid-column:2;min-width:0}
+.item::before{grid-column:1;grid-row:1 / span 3}
+.hx-items>li.item>*{grid-column:1}
 
 </style>
 
