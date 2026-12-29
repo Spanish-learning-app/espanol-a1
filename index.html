@@ -3616,6 +3616,8 @@ html.study main.wrap{padding-top:0}
         if (up.length){ save(); redraw(up); } return up.length;
       },
       setOk: function(id){ if (S[id]){ S[id].s = "ok"; delete S[id].m; save(); tally(); } },
+      /* answered right somewhere else (Repaso, Práctica rápida): the answer was counted there, so no sound and no count here */
+      right: function(id, v){ if (S[id] && S[id].s === "ok") return false; S[id] = { v: v, s: "ok" }; save(); redraw([id]); return true; },
       put: function(id, v, s){ S[id] = { v: v, s: s }; save(); rpHook(cfg.prefix, id, S[id]); tally(); } };
   }
 
@@ -3796,6 +3798,22 @@ html.study main.wrap{padding-top:0}
       if (qmap()[nid] && !RP.mq[nid]){ RP.mq[nid] = RP.mq[id]; if (RP.srs[id]) RP.srs[nid] = RP.srs[id]; delete RP.mq[id]; delete RP.srs[id]; rpMoved = true; } } });
   if (rpMoved) rpSave();
   Object.keys(RP.mq).forEach(function(id){ if (!qmap()[id]){ delete RP.mq[id]; delete RP.srs[id]; } });  /* items that no longer exist */
+
+  /* ---------- one answer, both places (29 Dec 2026) ----------
+     A Práctica question answered right in Repaso (a mistake card) or in Práctica rápida is right in Práctica too. Only a fully right
+     answer counts ("Casi" changes nothing). The Repaso card stays until its 7 days are done. Examen keeps the result of the test. */
+  function pracRight(card, v){
+    if (card.id.indexOf("q:practica-") !== 0) return;
+    var it = card.m.it; quizzes[0].right(card.id.slice(11), v || (Array.isArray(it.a) ? it.a[0] : it.a));
+  }
+  /* once per device: mistakes that were already corrected in Repaso before this link existed. Repaso only lets a card go after right answers. */
+  try { if (localStorage.getItem("a1-lec136-link") !== "1"){
+    quizzes[0].groups.forEach(function(g){ g.sets.forEach(function(x){ x.items.forEach(function(it, i){
+      var id = iid(x, i), st = quizzes[0].st(id), k = "q:practica-" + id, c = RP.srs[k]; if (!st || st.s === "ok") return;
+      if (RP.mq[k] ? c && (c.i >= 2 || (c.i >= 1 && c.e >= 2.5)) : RP.cleared) quizzes[0].right(id, Array.isArray(it.a) ? it.a[0] : it.a);
+    }); }); });
+    localStorage.setItem("a1-lec136-link", "1");
+  } } catch (e) {}
 
   /* ---------- scheduler (SM-2, as in Panot): 0 Otra vez · 1 Difícil · 2 Bien · 3 Fácil ---------- */
   /* a card of "tomorrow" is due from the morning (04:00), not at the hour it was last seen: the day plan and the 7-day chart agree */
@@ -4409,7 +4427,7 @@ html.study main.wrap{padding-top:0}
     if ((qi.ck === "prac" || qi.ck === "ptap") && (!qi.pr || quizzes[0].st(qi.pr.id))) qi.ck = "es";
     if (qi.ck === "ptap" && !qi.opts){ qi.opts = ptapOpts(WBY[qi.id], qi.pr.it, qi.pic, qi.pr.set) || (qi.pic ? ptapOpts(WBY[qi.id], qi.pr.it, false, qi.pr.set) : null); if (!qi.opts) qi.ck = "prac"; }
     var type = forceType || (qi.step === "show" ? "show" : qi.step === "chk" ? (qi.ck === "prac" ? "prac" : qi.ck === "ptap" ? "ptap" : qi.ck === "type" ? "write" : "lmc") : S0.force && card.kind === "w" ? S0.force : pickType(card));
-    S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false;
+    S0.type = type; S0.shown = false; S0.answered = false; S0.rate = false; S0.res = ""; S0.raw = ""; S0.mine = false;
     if (S0.base == null){ var dk = {}; S0.q.forEach(function(x){ dk[x.kind + ":" + x.id] = 1; }); S0.base = Object.keys(dk).length; S0.seen = {}; S0.nseen = 0; S0.fin = {}; S0.nfin = 0; S0.r1 = 0; }
     if (!S0.seen[ckey]){ S0.seen[ckey] = 1; S0.nseen++; }
     var head = el("div", "rp-head");
@@ -4600,7 +4618,7 @@ html.study main.wrap{padding-top:0}
     }
     /* checked answer: s = "ok" | "almost" | "bad" */
     S0.result = function(s, msg){
-      if (S0.answered) return; S0.answered = true; S0.shown = true;
+      if (S0.answered) return; S0.answered = true; S0.shown = true; S0.res = s;
       if (S0.listener){ try { S0.listener.stop(); } catch (e) {} S0.listener = null; }
       var qn = S0.q[S0.i], fresh = s === "bad" && qn.isNew && !qn.back;   /* a word seen for the first time: no red, it is being learnt */
       box.classList.add(fresh ? "is-new" : s === "bad" ? "is-bad" : "is-ok"); if (!fresh) snd(s === "bad" ? "bad" : "ok");
@@ -4618,7 +4636,7 @@ html.study main.wrap{padding-top:0}
       var go = el("button", "btn rp-cont " + (fresh ? "new" : s === "bad" ? "bad" : "ok"), "Continuar"); go.type = "button";
       go.addEventListener("click", function(){ S0.grade(g); }); ctl.appendChild(go);
       if (s === "ok"){ var ez = el("button", "btn ghost", "Fue fácil"); ez.type = "button"; ez.addEventListener("click", function(){ S0.grade(3); }); ctl.appendChild(ez); }
-      else if (!S0.gaveUp && S0.type !== "lmc" && S0.type !== "ptap" && !(S0.type === "prac" && qn.pr && qn.pr.it.t !== "type")) { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ if (S0.type === "prac" && qn.pr){ quizzes[0].setOk(qn.pr.id); if (typeof hubUnmiss === "function") hubUnmiss(quizzes[0], qn.pr.id); quizzes[0].redraw([qn.pr.id]); } S0.grade(2); }); ctl.appendChild(mine); }
+      else if (!S0.gaveUp && S0.type !== "lmc" && S0.type !== "ptap" && !(S0.type === "prac" && qn.pr && qn.pr.it.t !== "type")) { var mine = el("button", "btn ghost", "Mi respuesta era correcta"); mine.type = "button"; mine.addEventListener("click", function(){ if (S0.type === "prac" && qn.pr){ quizzes[0].setOk(qn.pr.id); if (typeof hubUnmiss === "function") hubUnmiss(quizzes[0], qn.pr.id); quizzes[0].redraw([qn.pr.id]); } S0.mine = true; S0.grade(2); }); ctl.appendChild(mine); }
       S0.cont = function(){ S0.grade(g); };
       if (RP.cfg.auto === "on" && TTS && S0.speak) say(S0.speak);
       setTimeout(function(){ try { go.focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -4678,7 +4696,7 @@ html.study main.wrap{padding-top:0}
         var raw;
         if (gaps){ var em = gaps.filter(function(x){ return !x.value.trim(); })[0]; if (em){ em.focus(); return; } raw = gaps.map(function(x){ return x.value.trim(); }).join(", "); }
         else { raw = inp.value; if (!raw.trim()) { inp.focus(); return; } }
-        var r = grade(item, raw); if (!r) return;
+        var r = grade(item, raw); if (!r) return; S0.raw = raw.trim();
         inp.readOnly = true; if (gaps) markGaps(gaps, item, r.s);
         var msg = r.m || "";
         if (r.s === "bad" && !/^Wrong article/.test(r.m || "")) msg = "You wrote: «" + raw.trim() + "»";
@@ -4794,6 +4812,7 @@ html.study main.wrap{padding-top:0}
       clearTimeout(S0.autoT);
       if (S0.type === "think") snd(g === 0 ? "bad" : "ok");
       runAdd(g > 0, S0);
+      if (card.kind === "q" && g > 0 && (S0.type === "think" || S0.mine || S0.res === "ok")) pracRight(card, S0.raw);
       if (S0.quick){
         if (g === 0){ addMistake(card.id.slice(2), true); (S0.missed = S0.missed || []).push(card.id); } else S0.right++;
         rpDay(); rpSave();
@@ -4816,7 +4835,7 @@ html.study main.wrap{padding-top:0}
       endc.appendChild(stampEl(sessionWord(S0.right / Math.max(1, S0.total)))); snd("done");
       endc.appendChild(el("p", "rp-big", S0.right + " / " + S0.total + " ✓"));
       if (S0.record) endc.appendChild(el("p", "rp-acc-sum", "New record: " + RP.best + " right in a row."));
-      endc.appendChild(el("p", "small", miss ? (miss === 1 ? "The question you missed is now a Repaso card." : "The " + miss + " questions you missed are now Repaso cards.") : "No mistakes."));
+      endc.appendChild(el("p", "small", (miss ? (miss === 1 ? "The question you missed is now a Repaso card." : "The " + miss + " questions you missed are now Repaso cards.") : "No mistakes.") + (S0.right ? " Right answers count in Práctica too." : "")));
       var row = el("div", "rp-go");
       var missed = (S0.missed || []).slice();
       if (missed.length){
