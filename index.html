@@ -3784,7 +3784,10 @@ html.study main.wrap{padding-top:0}
   var PRUN = {};
   function rpHook(prefix, id, st){
     if (st){ var okA = st.s !== "bad"; snd(okA ? "ok" : "bad"); var r = runAdd(okA, PRUN); if (okA && r >= 5 && r % 5 === 0) toast("¡" + r + " seguidas!" + (PRUN.record && r === RP.best ? " · récord" : "")); }
-    rpDay(); if (st && st.s !== "ok"){ addMistake(prefix + id, true); rpSave(); if (!rpSession) rpHome(); } else rpSave(); }
+    /* the Práctica question inside an Aprender card: saved here, counted once for the day by the card itself (Ali, 29 Dec 2026) */
+    var qc = rpSession && !rpSession.answered && prefix === "practica-" ? rpSession.q[rpSession.i] : null;
+    if (!(qc && qc.pr && qc.pr.id === id)) rpDay();
+    if (st && st.s !== "ok"){ addMistake(prefix + id, true); rpSave(); if (!rpSession) rpHome(); } else rpSave(); }
   if (!RP.imp){   /* first run: bring in the mistakes already made */
     [["practica-", QKEYS[0]], ["examen-", QKEYS[1]]].forEach(function(p){
       var S0 = {}; try { S0 = JSON.parse(localStorage.getItem(p[1]) || "{}") || {}; } catch (e) {}
