@@ -1,4 +1,4 @@
-# Español A1 · Lecciones 1–48
+# Español A1 · Lecciones 1–60
 
 Personal study file for Spanish (Spain) at level A1: vocabulary, rules, practice, exam questions, oral questions and a spaced-repetition *Repaso* deck.
 
