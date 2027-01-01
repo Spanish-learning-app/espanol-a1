@@ -6525,7 +6525,7 @@ html.study main.wrap{padding-top:0}
       for (var n = r[1]; n >= r[0]; n--){
         (function(n){
           var x = hubLec(n);
-          if (!x){ if (n > I.top){ var nx = el("div", "hub-lrow next"); nx.appendChild(el("span", "hub-lnum", "L" + n)); nx.appendChild(el("span", "muted", "Próxima clase")); box.appendChild(nx); } return; }
+          if (!x){ if (n === I.top + 1){ var nx = el("div", "hub-lrow next"); nx.appendChild(el("span", "hub-lnum", "L" + n)); nx.appendChild(el("span", "muted", "Próxima clase")); box.appendChild(nx); } return; }
           var m = hubMastery(n), row = el("button", "hub-lrow"); row.type = "button";
           row.appendChild(el("span", "hub-lnum", "L" + n));
           var mid = el("span", "hub-lmid"); mid.appendChild(el("b", "", x.title)); mid.appendChild(hubBar(m)); row.appendChild(mid);
