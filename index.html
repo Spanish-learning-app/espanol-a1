@@ -1006,7 +1006,7 @@ li.cur .hub-go{background:var(--blue);color:var(--paper)}
 .hub-range::-webkit-scrollbar{display:none}
 .hub-range .xlabel{font:500 .75rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .hub-range button{flex:none;white-space:nowrap;min-height:36px}
-@media (max-width:420px){ .hub-range .xlabel{display:none} .hub-range{gap:5px} .hub-range button{padding:5px 6px;font-size:.82rem} }
+@media (max-width:420px){ .hub-range .xlabel{display:none} .hub-range{gap:5px;flex-wrap:wrap;overflow:visible} .hub-range button{padding:5px 6px;font-size:.82rem} }
 
 /* full-screen frame: Práctica rounds, Simulacro, one Oral question */
 html.hx-on{overflow:hidden}
@@ -6970,8 +6970,8 @@ html.study main.wrap{padding-top:0}
     var g = APP_GROUP[name]; if (g !== "estudiar" && g !== "practicar") return;
     var bar = el("div", "range hub-range"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Mostrar lecciones");
     bar.appendChild(el("span", "xlabel", "Mostrar"));
+    /* BLOCKS holds only blocks with lectures; never ask the document here: a lecture page takes the first switch out of it */
     BLOCKS.map(function(b){ return [b[0], b[1]]; }).concat([["all", "Todo"]]).forEach(function(o){
-      if (o[0] !== "all" && !document.querySelector('[data-set-range="' + o[0] + '"]')) return;
       var bt = hubBtn("", o[1], function(){ setRange(o[0]); hubShow(name); });
       bt.setAttribute("aria-pressed", RANGE === o[0] ? "true" : "false"); bar.appendChild(bt);
     });
